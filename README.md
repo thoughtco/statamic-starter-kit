@@ -196,7 +196,7 @@ or use the `_panels/news_listing` partial. There's no `news_listing` fieldset ye
 - If the site uses a different collection or taxonomy handle, update `whereCollection('news')` and `news_categories::` in `entries()`.
 
 **Static caching:**
-The listing updates via Livewire requests, but the initial page render is still statically cached. `ignore_query_strings` is `false` in `config/statamic/static_caching.php`, so each `?category=` / `?sort=` combination is cached as its own page. Don't switch that on (or add these params to `disallowed_query_strings`), or linked filtered views will all serve the unfiltered page.
+The listing updates via Livewire requests, but the initial page render is still statically cached. `config/statamic/static_caching.php` only caches the query strings listed in `allowed_query_strings` (`page`, `category` and `sort`), so each `?category=` / `?sort=` combination is cached as its own page. If you add another URL-bound property to the component, add it to `allowed_query_strings` too, or linked filtered views will all serve the unfiltered page.
 
 ### Users
 Admin role, need to add permissions to it if collections etc are added.

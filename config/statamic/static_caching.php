@@ -102,7 +102,10 @@ return [
     'ignore_query_strings' => false,
 
     'allowed_query_strings' => [
-        'page'
+        'page',
+        // used by the NewsListing Livewire component
+        'category',
+        'sort',
     ],
 
     'disallowed_query_strings' => [
