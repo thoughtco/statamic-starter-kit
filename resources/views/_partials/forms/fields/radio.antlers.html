@@ -13,7 +13,7 @@
                 {{ if driver == 'precognition' }}
                     :aria-invalid="form.invalid('{{ handle }}')"
 		            x-model="form.{{ handle }}"
-                    x-init="form.{{ handle }} = '{{ (old ?? value) | sanitize }}'"
+                    {{ if old }}x-init="form.{{ handle }} = {{ old | to_json | sanitize }}"{{ /if }}
 	  	            @change="form.validate('{{ handle }}')"
                 {{ elseif driver == 'livewire' }}
                     wire:model.blur="{{ model_prefix }}{{ handle }}"
