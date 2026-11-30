@@ -16,7 +16,7 @@
                     {{ if old }}x-init="form.{{ handle }} = {{ old | to_json | sanitize }}"{{ /if }}
 	  	            @change="form.validate('{{ handle }}')"
                 {{ elseif driver == 'livewire' }}
-                    wire:model.blur="{{ model_prefix }}{{ handle }}"
+                    wire:model.blur="{{ if model_prefix }}{{ model_prefix }}.{{ /if }}{{ handle }}"
                 {{ else }}
                     {{ if validate | contains('required') }} required{{ /if }}
                 {{ /if }}
