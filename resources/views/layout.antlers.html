@@ -15,6 +15,8 @@
     <link rel="preload" as="style" href="{{ vite:asset src="resources/css/site.css" }}" />
     <link href="{{ vite:asset src="resources/css/site.css" }}" rel="stylesheet" type="text/css" media="screen" />
 
+    <!-- livewire styles -->
+    {{ livewire:styles }}
     <!-- cookie panel styles -->
     {{ cookie_panel:styles }}
 
@@ -89,6 +91,8 @@
     {{ /if }}
 
     <!-- footer scripts -->
+    {{# livewire config only: Livewire and Alpine are bundled in site.js #}}
+    {{ livewire:scriptConfig }}
     <script type="module" src="{{ vite:asset src="resources/js/site.js" }}"></script>
 
 </body>
