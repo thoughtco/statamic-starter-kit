@@ -78,7 +78,7 @@
                     let categories = event.detail.categories;
 
                     gtag('consent', 'update', {
-                        'ad_storage': categories.includes('third-party') ? 'granted' : 'denied',
+                        'ad_storage': categories.includes('advertising') ? 'granted' : 'denied',
                         'ad_user_data': categories.includes('advertising') ? 'granted' : 'denied',
                         'ad_personalization': categories.includes('advertising') ? 'granted' : 'denied',
                         'analytics_storage': categories.includes('analytics') ? 'granted' : 'denied'
