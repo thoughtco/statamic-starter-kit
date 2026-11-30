@@ -27,3 +27,60 @@ jobs:
 
       - name: Check code style (Pint)
         run: vendor/bin/pint --test
+
+  install:
+    # Installs the starter kit into a fresh Statamic project, builds the
+    # front end and checks the home and news pages render, so problems in
+    # StarterKitPostInstall.php, starter-kit.yaml or the build are caught
+    # before a real project hits them.
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout starter kit
+        uses: actions/checkout@v4
+        with:
+          path: starter-kit
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Create a fresh Statamic project
+        run: composer create-project statamic/statamic site --prefer-dist --no-progress --no-interaction
+
+      - name: Point Composer at the local starter kit
+        # Installing from a local repo, as per
+        # https://statamic.dev/starter-kits/creating-a-starter-kit
+        run: |
+          composer config --global repositories.starter-kit \
+            '{"type": "path", "url": "${{ github.workspace }}/starter-kit", "options": {"symlink": false, "versions": {"thoughtco/statamic-starter-kit": "dev-main"}}}'
+
+      - name: Install the starter kit
+        working-directory: site
+        # Non-interactive, so every post-install prompt takes its default
+        # (environment: local)
+        run: php please starter-kit:install thoughtco/statamic-starter-kit --local --clear-site --no-interaction
+
+      - name: Build front end
+        working-directory: site
+        run: npm run build
+
+      - name: Smoke test
+        working-directory: site
+        run: |
+          php artisan serve --port=8000 > /tmp/serve.log 2>&1 &
+          sleep 5
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8000/
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8000/news
+
+      - name: Laravel log
+        if: failure()
+        working-directory: site
+        run: cat storage/logs/*.log /tmp/serve.log 2>/dev/null || true
