@@ -28,7 +28,7 @@
                     }
                 ?}}
 
-                {{ if initAsArray }}wire:init="$set('{{ if model_prefix }}{{ model_prefix }}.{{ /if }}.{{ handle }}', [])"{{ /if }}
+                {{ if initAsArray }}wire:init="$set('{{ if model_prefix }}{{ model_prefix }}.{{ /if }}{{ handle }}', [])"{{ /if }}
             {{ else }}
                 {{ if validate | contains('required') }} required{{ /if }}
             {{ /if }}

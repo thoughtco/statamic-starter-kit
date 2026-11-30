@@ -13,6 +13,8 @@
     <!-- css -->
     <link href="{{ vite:asset src="resources/css/site.css" }}" rel="stylesheet" type="text/css" media="screen" />
 
+    <!-- livewire styles -->
+    {{ livewire:styles }}
     <!-- cookie panel styles -->
     {{ cookie_panel:styles }}
 
@@ -74,7 +76,7 @@
                     let categories = event.detail.categories;
 
                     gtag('consent', 'update', {
-                        'ad_storage': categories.includes('third-party') ? 'granted' : 'denied',
+                        'ad_storage': categories.includes('advertising') ? 'granted' : 'denied',
                         'ad_user_data': categories.includes('advertising') ? 'granted' : 'denied',
                         'ad_personalization': categories.includes('advertising') ? 'granted' : 'denied',
                         'analytics_storage': categories.includes('analytics') ? 'granted' : 'denied'
@@ -87,6 +89,8 @@
     {{ /if }}
 
     <!-- footer scripts -->
+    {{# livewire config only: Livewire and Alpine are bundled in site.js #}}
+    {{ livewire:scriptConfig }}
     <script type="module" src="{{ vite:asset src="resources/js/site.js" }}"></script>
 
 </body>

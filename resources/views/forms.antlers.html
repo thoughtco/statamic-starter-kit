@@ -1,5 +1,7 @@
 {{ form:create in="contact" id="test-form" }}
 
+    <fieldset>
+
     <legend>Send us a message</legend>
 
     <div class="message">
@@ -9,11 +11,11 @@
 
     {{ fields }}
 
-        <h4>{{ display }}</h4>
-
-        {{ partial src="_partials/forms/fields/{type}" }}
+        {{ partial src="_partials/forms/fields/{type}" show_label="true" }}
 
     {{ /fields }}
+
+    </fieldset>
 
     {{ captcha }}
 

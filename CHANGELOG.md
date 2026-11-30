@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- `config/horizon.php` is no longer exported by the starter kit (`starter-kit.yaml`); Horizon's own defaults are used instead, avoiding a stale config file being copied into every new project.
+- `config/horizon.php` is exported by the starter kit with a single `supervisor-1` working both the `default` and `recache` queues (Horizon's own defaults only work `default`, so static cache warming jobs would never run without it). See the README's Queues & Horizon section for the per-environment process counts.
 - `resources/blueprints/collections/news/news.yaml`: bumped `earliest_date` to a more current date.
 - `resources/blueprints/globals/social_media.yaml`: renamed the `Pinterest` replicator set key to `pinterest` for consistency with the other lowercase set keys.
 - `app/Console/Commands/PanelUsage.php`: fixed a check that skipped pages with zero panels (`< 1` didn't correctly handle non-numeric/empty values); now uses `empty()`.

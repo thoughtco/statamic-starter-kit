@@ -61,7 +61,7 @@
 
 							{{ captcha }}
 							{{ if error:captcha }}
-							  <span class="error-message"{{ error:captcha }}</span>
+							  <span class="error-message">{{ error:captcha }}</span>
 							{{ /if }}
 
 							<span class="error-message" x-show="form.errors._unspecified != ''" x-text="form.errors._unspecified"></span>
