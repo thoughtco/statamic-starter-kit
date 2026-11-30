@@ -3,8 +3,8 @@
     {{ partial src="_partials/forms/fields/_label_above_instructions" }}
 
 	<textarea
-        id="fld-{{ handle }}"
-        name="{{ handle | replace('.', '-') }}"
+        id="fld-{{ handle | replace('.', '-') }}"
+        name="{{ handle }}"
         {{ if autocomplete }} autocomplete="{{ autocomplete }}"{{ /if }}
         {{ if instructions }} aria-describedBy="fld-{{ handle }}-instructions" {{ /if }}
         {{ if placeholder }} placeholder="{{ placeholder }}{{ if validate|contains:required }} *{{ /if }}"{{ /if }}
