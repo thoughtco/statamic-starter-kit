@@ -11,6 +11,7 @@ class StarterKitPostInstall
         $appName = $console->ask('What should be your app name?');
         $appName = preg_replace('/([\'|\"|#])/m', '', $appName);
         $appURL = $console->ask('What is the app url?');
+        $environment = $console->choice('What environment is this?', ['local', 'staging', 'production'], 'local');
         $revisionPath = $console->ask('What path do you want to use for revisions?', 'content/revisions');
         $connectionType = $console->ask('What queue connection do you want?', 'redis');
         $eyrisToken = $console->ask('Enter the token for Eyris?', null, function ($value) {
@@ -28,6 +29,8 @@ class StarterKitPostInstall
         $env = str_replace('STATAMIC_REVISIONS_PATH=', "STATAMIC_REVISIONS_PATH=\"{$revisionPath}\"", $env);
         $env = str_replace('QUEUE_CONNECTION=sync', "QUEUE_CONNECTION=\"{$connectionType}\"", $env);
         $env = str_replace('EYRIS_TOKEN=', "EYRIS_TOKEN=\"{$eyrisToken}\"", $env);
+
+        $env = $this->applyEnvironment($env, $environment);
 
         app('files')->put(base_path('.env'), $env);
         $console->info('<info>[✓]</info> generate env');
@@ -64,6 +67,30 @@ class StarterKitPostInstall
         $this->runProcess(['npm', 'install', '--force'], $console, 'npm packages installed');
 
         $console->info('<info>[✓]</info> starter kit installed!');
+    }
+
+    /**
+     * Set the environment-specific .env values in one go, so nothing
+     * has to be remembered when a site moves from staging to live.
+     */
+    private function applyEnvironment(string $env, string $environment): string
+    {
+        $isProduction = $environment === 'production';
+
+        $values = [
+            'APP_ENV' => $environment,
+            'APP_DEBUG' => $isProduction ? 'false' : 'true',
+            'STATAMIC_STATIC_CACHING_STRATEGY' => $isProduction ? 'half' : 'null',
+            // staging and production use separate redis databases so they don't
+            // share queue or horizon data when they're on the same redis server
+            'REDIS_DB' => $isProduction ? '1' : '2',
+        ];
+
+        foreach ($values as $key => $value) {
+            $env = preg_replace('/^'.preg_quote($key, '/').'=.*$/m', "{$key}={$value}", $env);
+        }
+
+        return $env;
     }
 
     private function runProcess(array $command, $console, string $successMessage): void
