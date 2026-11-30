@@ -45,7 +45,7 @@ const FormHandler = (params = {}) => ({
                     this.form.reset()
                 }
 
-                this.form.errors = [];
+                this.form.errors = {};
                 this.$refs.form.reset()
                 this.success = true
                 this.submitted = false
@@ -54,7 +54,6 @@ const FormHandler = (params = {}) => ({
                     this.params.onSuccess(this);
                 }
             })
-            .then(() => { })
             .catch(error => {
                 if (this.params.onError) {
                     this.params.onError(this);
