@@ -11,7 +11,18 @@ On the blank Statamic install, SSH in and run
 - **Clear Site:** Yes in most cases as it will generally be a blank slate you’re running from
 - **Super Admin:** No, users are already setup for TC Staff.
 
-One installed enter values in the prompt to update the `APP_NAME`, `APP_KEY` and `APP_URL` in the .env file.
+Once installed, enter values in the prompts to update the `APP_NAME`, `APP_KEY` and `APP_URL` in the .env file.
+
+You'll also be asked which environment the site is (`local`, `staging` or `production`). This sets the environment-specific values for you:
+
+| | `local` / `staging` | `production` |
+| --- | --- | --- |
+| `APP_ENV` | `local` / `staging` | `production` |
+| `APP_DEBUG` | `true` | `false` |
+| `STATAMIC_STATIC_CACHING_STRATEGY` | `null` | `half` |
+| `REDIS_DB` | `2` | `1` |
+
+When a site moves environment later (eg. staging to live), update these values in the server's .env by hand.
 
 By default the following packages are added:
 
@@ -76,7 +87,7 @@ We don’t use our own servers to send emails from, we rely on Postmark for deli
 Queued jobs (including static cache warming) run on Redis and are managed by [Laravel Horizon](https://laravel.com/docs/horizon). The `.env.thoughtco` defaults are:
 
 - `QUEUE_CONNECTION=redis`
-- `REDIS_DB=2`: use `2` on staging and change it to `1` on production, so the two environments don't share queue or Horizon data if they're on the same Redis server.
+- `REDIS_DB`: `2` on local/staging and `1` on production (set by the install prompt), so the two environments don't share queue or Horizon data if they're on the same Redis server.
 - `STATAMIC_STATIC_WARM_QUEUE=recache`: static cache warming jobs are pushed onto their own `recache` queue so they don't hold up everything else.
 
 `config/horizon.php` is exported with the starter kit. A single supervisor (`supervisor-1`) works both the `default` and `recache` queues with auto balancing:
@@ -100,7 +111,7 @@ Horizon is linked from the CP under **Tools → Horizon** (`/horizon`). Outside 
 ### Static Caching
 `config/statamic/static_caching.php` has been slimmed down to the settings we actually change, with Statamic's own defaults used for everything else.
 
-- `STATAMIC_STATIC_CACHING_STRATEGY` is `null` in `.env.thoughtco`. Change it to `half` on live.
+- `STATAMIC_STATIC_CACHING_STRATEGY` is `null` on local/staging and `half` on production (set by the install prompt).
 - Background re-caching is now on by default (`STATAMIC_BACKGROUND_RECACHE=true`), so URLs are re-cached in the background and overwrite the existing cache instead of being cleared first. Visitors keep getting a cached page while it rebuilds.
 - Warming runs on the `recache` queue via Horizon (see [Queues & Horizon](#queues--horizon)). The queue connection and the `--insecure` flag can be set with `STATAMIC_STATIC_WARM_QUEUE_CONNECTION` and `STATAMIC_STATIC_WARM_INSECURE`.
 - The `CsrfTokenReplacer` and `NoCacheReplacer` replacers are enabled.
