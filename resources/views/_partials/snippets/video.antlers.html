@@ -5,24 +5,33 @@
     {{ setting_mute = mute ? 1 : 0 }}
     {{ setting_controls = show_controls ? 1 : 0 }}
 
-    {{# default url params to YouTube #}}
-    {{ urlParams = '?autoplay={setting_autoplay}&mute={setting_mute}&rel=0&playsinline=1&controls={setting_controls}&showinfo=0&loop={setting_loop}' }}
+    {{ embed = video_url | embed_url }}
+
+    {{# embed urls can already carry a query string (eg. unlisted vimeo ?h=), so pick the right separator #}}
+    {{ separator = (embed | contains('?')) ? '&' : '?' }}
+
+    {{# default url params to YouTube, loop only works on a single video when it is also the playlist #}}
+    {{ youtube_id = embed | explode('?') | first | explode('/') | last }}
+    {{ urlParams = '{separator}autoplay={setting_autoplay}&mute={setting_mute}&rel=0&playsinline=1&controls={setting_controls}&loop={setting_loop}' }}
+    {{ if loop }}
+        {{ urlParams = '{urlParams}&playlist={youtube_id}' }}
+    {{ /if }}
 
     {{# if we're vimeo, we need different params #}}
-    {{ if (video_url | embed_url | contains('vimeo')) }}
-        {{ urlParams = '&autoplay={setting_autoplay}&muted={setting_mute}&loop={setting_loop}&controls={setting_controls}&byline=0&title=0&quality=1080p' }}
+    {{ if (embed | contains('vimeo')) }}
+        {{ urlParams = '{separator}autoplay={setting_autoplay}&muted={setting_mute}&loop={setting_loop}&controls={setting_controls}&byline=0&title=0&quality=1080p' }}
     {{ /if }}
 
     <div class="video-container">
 
         <template x-if="! ConsentPanel.hasConsentedTo('third-party')">
             <div class="">
-                <p>Please <a href="#" onclick="ConsentPanel.open(); return false;"> consent to third party cookies</a> in order to view map content.</p>
+                <p>Please <a href="#" onclick="ConsentPanel.open(); return false;"> consent to third party cookies</a> in order to view video content.</p>
             </div>
         </template>
         <template x-if="ConsentPanel.hasConsentedTo('third-party')">
             <figure class="video">
-                <iframe src="{{ video_url | embed_url }}{{ urlParams }}" frameborder="0" allow="{{ if autoplay }}autoplay; {{ /if }}{{ if mute }}muted {{ /if }}fullscreen" allowfullscreen=""></iframe>
+                <iframe src="{{ embed }}{{ urlParams }}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen=""></iframe>
             </figure>
         </template>
 
