@@ -26,7 +26,7 @@ class StarterKitPostInstall
         $env = str_replace('APP_URL=', "APP_URL=\"{$appURL}\"", $env);
         $env = str_replace('APP_KEY=', "APP_KEY=\"{$originalAppKey}\"", $env);
         $env = str_replace('STATAMIC_REVISIONS_PATH=', "STATAMIC_REVISIONS_PATH=\"{$revisionPath}\"", $env);
-        $env = str_replace('QUEUE_CONNECTION=sync', "QUEUE_CONNECTION=\"{$connectionType}\"", $env);
+        $env = preg_replace('/^QUEUE_CONNECTION=.*$/m', "QUEUE_CONNECTION=\"{$connectionType}\"", $env);
         $env = str_replace('EYRIS_TOKEN=', "EYRIS_TOKEN=\"{$eyrisToken}\"", $env);
 
         app('files')->put(base_path('.env'), $env);
