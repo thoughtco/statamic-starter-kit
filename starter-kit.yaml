@@ -11,13 +11,12 @@ export_paths:
   - app/Livewire
   - app/Providers/AppServiceProvider.php
   - app/Providers/EventServiceProvider.php
-  - app/Providers/HorizonServiceProvider.php
+  - app/Providers/VigilanceServiceProvider.php
   - bootstrap/app.php
   - bootstrap/providers.php
   - config/cache.php
   - config/filesystems.php
   - config/geocoder.php
-  - config/horizon.php
   - config/services.php
   - config/statamic-postmark-spamcheck.php
   - config/statamic/antlers.php
@@ -27,6 +26,7 @@ export_paths:
   - config/statamic/seo-pro.php
   - config/statamic/stache.php
   - config/statamic/static_caching.php
+  - config/vigilance.php
   - config/thoughtco/client-dashboard.php
   - config/thoughtco/site.php
   - resources/blueprints
@@ -45,7 +45,6 @@ dependencies:
   aerni/social-links: ^4.1.1
   aryehraber/statamic-captcha: ^1.1
   coconutcraig/laravel-postmark: ^3.3
-  laravel/horizon: ^5.44
   marcorieser/statamic-livewire: ^5.2
   spatie/geocoder: ^4.0
   statamic/seo-pro: '^7.0'

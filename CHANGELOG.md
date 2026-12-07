@@ -8,13 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Vigilance (`anousss007/vigilance`, optional at install) as the queue worker supervisor and monitoring dashboard, replacing Laravel Horizon. `config/vigilance.php` is exported with a single `supervisor-1` working the `default` and `recache` queues (10 processes on production, 3 on staging/local, 1 try, 60 second timeout, same as the old Horizon setup).
+- `app/Providers/VigilanceServiceProvider.php` with the `viewVigilance` gate (open on local, otherwise `@thoughtcollective.com` emails only), registered in `bootstrap/providers.php`.
+- Install asks "Do you want to add Vigilance?" (default yes). Yes switches the site to SQLite (`database/database.sqlite`, created and git-ignored), installs `anousss007/vigilance` and runs `migrate --force`. No removes the Vigilance config, provider and `.env` values.
+- `VigilanceServiceProvider` puts the SQLite connection in WAL mode with a 5 second busy timeout.
+- Vigilance variables in `.env.thoughtco` (`VIGILANCE_ENABLED`, `VIGILANCE_PATH`, `VIGILANCE_SUPERVISOR_CONNECTION`, `VIGILANCE_SAMPLE_RATE`, `VIGILANCE_RETENTION_DAYS`, `VIGILANCE_RETENTION_FAILED_DAYS`, `VIGILANCE_APM_ENABLED`, `VIGILANCE_CONTROL_ENABLED`), so they end up in `.env` when Vigilance is added. `VIGILANCE_SUPERVISOR_CONNECTION` is set from the queue connection prompt.
+- Vigilance maintenance commands (`vigilance:prune`, `vigilance:snapshot`, `vigilance:schedule-sync`) scheduled in `bootstrap/app.php`.
 - GitHub Actions CI workflow that runs `composer validate` and Laravel Pint (style check) on every push/PR.
-- `app/Providers/HorizonServiceProvider.php` now ships with the Thought Collective `viewHorizon` gate pre-configured (restricts non-local Horizon access to `@thoughtcollective.com` emails), so it no longer needs to be added by hand after every install.
 - `description` and `license` fields to `composer.json` so `composer validate` passes cleanly.
 
 ### Changed
 
-- `config/horizon.php` is exported by the starter kit with a single `supervisor-1` working both the `default` and `recache` queues (Horizon's own defaults only work `default`, so static cache warming jobs would never run without it). See the README's Queues & Horizon section for the per-environment process counts.
+- The CP **Tools** nav link now points to Vigilance (`/vigilance`) instead of Horizon.
+- `StarterKitPostInstall.php` no longer installs Horizon. When Vigilance is added it runs `php artisan migrate --force`, warning rather than failing if migrations fail.
+- The Vigilance CP nav link and scheduled commands only register when the package is installed.
 - `resources/blueprints/collections/news/news.yaml`: bumped `earliest_date` to a more current date.
 - `resources/blueprints/globals/social_media.yaml`: renamed the `Pinterest` replicator set key to `pinterest` for consistency with the other lowercase set keys.
 - `app/Console/Commands/PanelUsage.php`: fixed a check that skipped pages with zero panels (`< 1` didn't correctly handle non-numeric/empty values); now uses `empty()`.
@@ -22,6 +29,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `app/Console/Commands/ScrapeGoogleUrls.php`: explicitly passed the `$escape` parameter to `fputcsv()` to avoid a PHP 8.4 deprecation warning.
 - `README.md`: reworded the Slider Settings section to point to swiper.js's own API docs instead of an outdated description.
 - `.gitignore`: trimmed down to just `.idea` and `.DS_Store`.
+
+### Removed
+
+- Laravel Horizon (`laravel/horizon`, `config/horizon.php` and `app/Providers/HorizonServiceProvider.php`). New sites only, existing sites stay on Horizon.
 
 ### Fixed
 

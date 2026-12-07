@@ -57,8 +57,8 @@ By default the following packages are added:
 **Social Links:**
 - Some sites have articles (news / events .etc) which have sharing icons on them. This add-on generates the links for you so all you need to do is drop in the antlers tag. Documentation is available [here](https://statamic.com/addons/aerni/social-links).
 
-**Horizon:**
-- Laravel Horizon runs the queue workers and gives a dashboard for monitoring jobs. See [Queues & Horizon](#queues--horizon) below.
+**Vigilance:**
+- Optional (the install asks, default yes). [Vigilance](https://github.com/anousss007/laravel-vigilance) runs the queue workers and gives a dashboard for monitoring jobs, artisan commands and the scheduler (it replaces Laravel Horizon). See [Queues & Vigilance](#queues--vigilance) below.
 
 **Statamic CP Resources:**
 - Allows the inclusion of any videos generated on for clients. If you generate a video on from a screen record on your own computer, it should be added here and the client pointed to this page.
@@ -83,14 +83,14 @@ We don’t use our own servers to send emails from, we rely on Postmark for deli
         - [Setup Video](https://tc-cms-training.nbg1.your-objectstorage.com/thought_collective/setup_of_postmark_server.mp4)
         - Add the API Key to `POSTMARK_TOKEN` env variable
         
-### Queues & Horizon
-Queued jobs (including static cache warming) run on Redis and are managed by [Laravel Horizon](https://laravel.com/docs/horizon). The `.env.thoughtco` defaults are:
+### Queues & Vigilance
+Queued jobs (including static cache warming) run on Redis and are worked and monitored by [Vigilance](https://anousss007.github.io/laravel-vigilance/), which replaced Laravel Horizon. The install asks **"Do you want to add Vigilance?"** (default yes). Answering no removes `config/vigilance.php`, `app/Providers/VigilanceServiceProvider.php` and the `VIGILANCE_` values from `.env`, and doesn't install the package. You'd then need to run your own `queue:work` worker for the `default` and `recache` queues. The `.env.thoughtco` defaults are:
 
 - `QUEUE_CONNECTION=redis`
-- `REDIS_DB`: `2` on local/staging and `1` on production (set by the install prompt), so the two environments don't share queue or Horizon data if they're on the same Redis server.
+- `REDIS_DB`: `2` on local/staging and `1` on production (set by the install prompt), so the two environments don't share queue data if they're on the same Redis server.
 - `STATAMIC_STATIC_WARM_QUEUE=recache`: static cache warming jobs are pushed onto their own `recache` queue so they don't hold up everything else.
 
-`config/horizon.php` is exported with the starter kit. A single supervisor (`supervisor-1`) works both the `default` and `recache` queues with auto balancing:
+`config/vigilance.php` is exported with the starter kit. A single supervisor (`supervisor-1`) works both the `default` and `recache` queues on the `QUEUE_CONNECTION` connection (override with `VIGILANCE_SUPERVISOR_CONNECTION`) with auto balancing:
 
 | Environment | Max processes |
 | --- | --- |
@@ -98,22 +98,44 @@ Queued jobs (including static cache warming) run on Redis and are managed by [La
 | `staging` | 3 |
 | `local` | 3 |
 
-Jobs get 1 try and a 60 second timeout. Horizon's Redis keys are prefixed with a slug of `APP_NAME` (override with `HORIZON_PREFIX`), so multiple sites can share a Redis server as long as `APP_NAME` is set.
+Jobs get 1 try and a 60 second timeout.
+
+**Database:** Vigilance stores what it records (job/command/schedule runs, failures, metrics and APM data) in SQLite. When Vigilance is added, the install sets `DB_CONNECTION=sqlite` and comments out the MySQL `DB_` values, so Laravel uses `database/database.sqlite`. It creates that file, adds `*.sqlite*` to `database/.gitignore` so it's never committed, installs the package and runs `php artisan migrate --force`. `app/Providers/VigilanceServiceProvider.php` puts SQLite in WAL mode with a 5 second busy timeout, so the dashboard can read while Vigilance writes and busy moments wait instead of erroring with "database is locked". On a very busy site, lower `VIGILANCE_SAMPLE_RATE` or set `VIGILANCE_APM_ENABLED=false`.
+
+**Vigilance `.env` values** (in `.env.thoughtco`, so they end up in every site's `.env`):
+
+| Variable | Default | |
+| --- | --- | --- |
+| `VIGILANCE_ENABLED` | `true` | Turns all capture off when `false` |
+| `VIGILANCE_PATH` | `vigilance` | Dashboard URL (the CP link follows it) |
+| `VIGILANCE_SUPERVISOR_CONNECTION` | `redis` | Set to the queue connection you choose at install |
+| `VIGILANCE_SAMPLE_RATE` | `1` | Share of successful runs kept (e.g. `0.1` on busy sites); failures are always kept |
+| `VIGILANCE_RETENTION_DAYS` | `14` | Days successful runs are kept |
+| `VIGILANCE_RETENTION_FAILED_DAYS` | `30` | Days failures are kept |
+| `VIGILANCE_APM_ENABLED` | `true` | Request/query/performance tracking. Set to `false` to monitor queues only |
+| `VIGILANCE_CONTROL_ENABLED` | `false` | Dispatching jobs and running artisan commands from the dashboard |
+
+Add `VIGILANCE_DB_CONNECTION` to point Vigilance at a separate database connection.
+
+The maintenance commands (`vigilance:prune` daily, `vigilance:snapshot` every five minutes, `vigilance:schedule-sync` hourly) are registered in `bootstrap/app.php`, so the Laravel scheduler (`php artisan schedule:run` every minute) must be running.
 
 **On the server:**
-- Make sure Redis is installed and running.
-- Add a daemon for `php artisan horizon` (in Ploi, add it under the site's Queue/Daemons, not as a standard queue worker).
-- Add `php artisan horizon:terminate` to the deploy script so Horizon picks up new code after each deploy.
+- Make sure Redis is installed and running, and PHP has the `pdo_sqlite` extension.
+- `database/database.sqlite` lives in the site folder and isn't in git. If the site uses zero-downtime deployments, add it to the shared files so it isn't lost on each release.
+- Add a daemon for `php artisan vigilance:supervise` (in Ploi, add it under the site's Queue/Daemons, not as a standard queue worker).
+- Make sure the scheduler cron is enabled for the site.
+- Add `php artisan migrate --force` and `php artisan vigilance:terminate` to the deploy script, so new migrations run and the supervisor restarts on the new code after each deploy.
+- Optional: add `php artisan vigilance:deploy` to the deploy script to record deploy markers for release health, and a second daemon for `php artisan vigilance:check` for server stats and the APM heartbeat.
 
 **Dashboard access:**
-Horizon is linked from the CP under **Tools → Horizon** (`/horizon`). Outside the `local` environment access is restricted by the `viewHorizon` gate in `app/Providers/HorizonServiceProvider.php` to logged in users with an `@thoughtcollective.com` email address (case-insensitive). Anyone else, including guests, is denied.
+Vigilance is linked from the CP under **Tools → Vigilance** (`/vigilance`, change with `VIGILANCE_PATH`). Access is controlled by the `viewVigilance` gate in `app/Providers/VigilanceServiceProvider.php`: it's open in the `local` environment, and everywhere else restricted to logged in users with an `@thoughtcollective.com` email address (case-insensitive). Anyone else, including guests, is denied. Manually dispatching jobs and running artisan commands from the dashboard is off by default (`VIGILANCE_CONTROL_ENABLED=false`).
 
 ### Static Caching
 `config/statamic/static_caching.php` has been slimmed down to the settings we actually change, with Statamic's own defaults used for everything else.
 
 - `STATAMIC_STATIC_CACHING_STRATEGY` is `null` on local/staging and `half` on production (set by the install prompt).
 - Background re-caching is now on by default (`STATAMIC_BACKGROUND_RECACHE=true`), so URLs are re-cached in the background and overwrite the existing cache instead of being cleared first. Visitors keep getting a cached page while it rebuilds.
-- Warming runs on the `recache` queue via Horizon (see [Queues & Horizon](#queues--horizon)). The queue connection and the `--insecure` flag can be set with `STATAMIC_STATIC_WARM_QUEUE_CONNECTION` and `STATAMIC_STATIC_WARM_INSECURE`.
+- Warming runs on the `recache` queue via Vigilance (see [Queues & Vigilance](#queues--vigilance)). The queue connection and the `--insecure` flag can be set with `STATAMIC_STATIC_WARM_QUEUE_CONNECTION` and `STATAMIC_STATIC_WARM_INSECURE`.
 - The `CsrfTokenReplacer` and `NoCacheReplacer` replacers are enabled.
 - No invalidation rules ship by default (the old `seo_pro_site_defaults` rule has been removed). Add rules per site as needed.
 
