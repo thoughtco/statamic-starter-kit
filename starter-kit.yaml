@@ -43,6 +43,7 @@ export_paths:
   - users
 dependencies:
   aerni/social-links: ^4.1.1
+  anousss007/vigilance: ^0.9.8
   aryehraber/statamic-captcha: ^1.1
   coconutcraig/laravel-postmark: ^3.3
   marcorieser/statamic-livewire: ^5.2

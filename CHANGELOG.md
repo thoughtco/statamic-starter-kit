@@ -8,11 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Vigilance (`anousss007/vigilance`, optional at install) as the queue worker supervisor and monitoring dashboard, replacing Laravel Horizon. `config/vigilance.php` is exported with a single `supervisor-1` working the `default` and `recache` queues (10 processes on production, 3 on staging/local, 1 try, 60 second timeout, same as the old Horizon setup).
+- Vigilance (`anousss007/vigilance`) as the queue worker supervisor and monitoring dashboard, replacing Laravel Horizon. `config/vigilance.php` is exported with a single `supervisor-1` working the `default` and `recache` queues (10 processes on production, 3 on staging/local, 1 try, 60 second timeout, same as the old Horizon setup).
 - `app/Providers/VigilanceServiceProvider.php` with the `viewVigilance` gate (open on local, otherwise `@thoughtcollective.com` emails only), registered in `bootstrap/providers.php`.
-- Install asks "Do you want to add Vigilance?" (default yes). Yes switches the site to SQLite (`database/database.sqlite`, created and git-ignored), installs `anousss007/vigilance` and runs `migrate --force`. No removes the Vigilance config, provider and `.env` values.
+- Sites now use SQLite: the install sets `DB_CONNECTION=sqlite`, creates `database/database.sqlite` (git-ignored) and runs `migrate --force` for Vigilance's tables.
 - `VigilanceServiceProvider` puts the SQLite connection in WAL mode with a 5 second busy timeout.
-- Vigilance variables in `.env.thoughtco` (`VIGILANCE_ENABLED`, `VIGILANCE_PATH`, `VIGILANCE_SUPERVISOR_CONNECTION`, `VIGILANCE_SAMPLE_RATE`, `VIGILANCE_RETENTION_DAYS`, `VIGILANCE_RETENTION_FAILED_DAYS`, `VIGILANCE_APM_ENABLED`, `VIGILANCE_CONTROL_ENABLED`), so they end up in `.env` when Vigilance is added. `VIGILANCE_SUPERVISOR_CONNECTION` is set from the queue connection prompt.
+- Vigilance variables in `.env.thoughtco` (`VIGILANCE_ENABLED`, `VIGILANCE_PATH`, `VIGILANCE_SUPERVISOR_CONNECTION`, `VIGILANCE_SAMPLE_RATE`, `VIGILANCE_RETENTION_DAYS`, `VIGILANCE_RETENTION_FAILED_DAYS`, `VIGILANCE_APM_ENABLED`, `VIGILANCE_CONTROL_ENABLED`), so they end up in every site's `.env`. `VIGILANCE_SUPERVISOR_CONNECTION` is set from the queue connection prompt.
 - Vigilance maintenance commands (`vigilance:prune`, `vigilance:snapshot`, `vigilance:schedule-sync`) scheduled in `bootstrap/app.php`.
 - GitHub Actions CI workflow that runs `composer validate` and Laravel Pint (style check) on every push/PR.
 - `description` and `license` fields to `composer.json` so `composer validate` passes cleanly.
@@ -20,8 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - The CP **Tools** nav link now points to Vigilance (`/vigilance`) instead of Horizon.
-- `StarterKitPostInstall.php` no longer installs Horizon. When Vigilance is added it runs `php artisan migrate --force`, warning rather than failing if migrations fail.
-- The Vigilance CP nav link and scheduled commands only register when the package is installed.
+- `StarterKitPostInstall.php` no longer installs Horizon. It runs `php artisan migrate --force` instead, warning rather than failing if migrations fail.
 - `resources/blueprints/collections/news/news.yaml`: bumped `earliest_date` to a more current date.
 - `resources/blueprints/globals/social_media.yaml`: renamed the `Pinterest` replicator set key to `pinterest` for consistency with the other lowercase set keys.
 - `app/Console/Commands/PanelUsage.php`: fixed a check that skipped pages with zero panels (`< 1` didn't correctly handle non-numeric/empty values); now uses `empty()`.

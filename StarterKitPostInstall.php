@@ -14,7 +14,6 @@ class StarterKitPostInstall
         $environment = $console->choice('What environment is this?', ['local', 'staging', 'production'], 'local');
         $revisionPath = $console->ask('What path do you want to use for revisions?', 'content/revisions');
         $connectionType = $console->ask('What queue connection do you want?', 'redis');
-        $installVigilance = $console->confirm('Do you want to add Vigilance?', true);
 
         $eyrisToken = $console->ask('Enter the token for Eyris?', null, function ($value) {
             if (empty($value)) {
@@ -32,14 +31,10 @@ class StarterKitPostInstall
         $env = preg_replace('/^QUEUE_CONNECTION=.*$/m', "QUEUE_CONNECTION=\"{$connectionType}\"", $env);
         $env = str_replace('EYRIS_TOKEN=', "EYRIS_TOKEN=\"{$eyrisToken}\"", $env);
 
-        if ($installVigilance) {
-            // vigilance stores its data in sqlite (database/database.sqlite)
-            $env = $this->useSqlite($env);
-            // vigilance works the same connection the app queues onto
-            $env = $this->setEnvValues($env, ['VIGILANCE_SUPERVISOR_CONNECTION' => $connectionType]);
-        } else {
-            $env = $this->removeVigilanceEnv($env);
-        }
+        // vigilance stores its data in sqlite (database/database.sqlite)
+        $env = $this->useSqlite($env);
+        // vigilance works the same connection the app queues onto
+        $env = $this->setEnvValues($env, ['VIGILANCE_SUPERVISOR_CONNECTION' => $connectionType]);
 
         $env = $this->applyEnvironment($env, $environment);
 
@@ -67,19 +62,12 @@ class StarterKitPostInstall
         $this->runProcess(['php', 'artisan', 'config:clear'], $console, 'laravel config cleared');
         $this->runProcess(['php', 'artisan', 'cache:clear'], $console, 'laravel cache cleared');
 
-        if ($installVigilance) {
-            $this->createSqliteDatabase();
-            $console->info('<info>[✓]</info> sqlite database created');
+        $this->createSqliteDatabase();
+        $console->info('<info>[✓]</info> sqlite database created');
 
-            $this->runProcess(['composer', 'require', 'anousss007/vigilance:^0.9.8'], $console, 'vigilance installed');
-
-            // runs the migrations (including vigilance's tables). If that fails the
-            // rest of the install still runs, run `php artisan migrate` afterwards.
-            $this->runOptionalProcess(['php', 'artisan', 'migrate', '--force'], $console, 'database migrated', 'migrations failed, run `php artisan migrate`');
-        } else {
-            $this->removeVigilanceFiles();
-            $console->info('<info>[✓]</info> vigilance files removed');
-        }
+        // runs the migrations (including vigilance's tables). If that fails the
+        // rest of the install still runs, run `php artisan migrate` afterwards.
+        $this->runOptionalProcess(['php', 'artisan', 'migrate', '--force'], $console, 'database migrated', 'migrations failed, run `php artisan migrate`');
 
         $this->runProcess(['composer', 'require', 'thoughtco/statamic-eyris'], $console, 'eyris installed');
         $this->runProcess(['php', 'artisan', 'vendor:publish', '--tag=statamic-eyris'], $console, 'eyris assets published');
@@ -145,35 +133,6 @@ class StarterKitPostInstall
         if (! str_contains($contents, '*.sqlite')) {
             $files->put($gitignore, rtrim($contents, "\n").($contents === '' ? '' : "\n")."*.sqlite*\n");
         }
-    }
-
-    /**
-     * Strip the vigilance block (and its comment) out of the env.
-     */
-    private function removeVigilanceEnv(string $env): string
-    {
-        $env = preg_replace('/^# vigilance variables\n/m', '', $env);
-        $env = preg_replace('/^VIGILANCE_[A-Z_]*=.*\n/m', '', $env);
-
-        return preg_replace("/\n{3,}/", "\n\n", $env);
-    }
-
-    /**
-     * Remove the exported vigilance config and gate provider when
-     * vigilance isn't wanted, and unregister the provider.
-     */
-    private function removeVigilanceFiles(): void
-    {
-        $files = app('files');
-
-        $files->delete(config_path('vigilance.php'));
-        $files->delete(app_path('Providers/VigilanceServiceProvider.php'));
-
-        $providers = base_path('bootstrap/providers.php');
-        $files->put($providers, str_replace([
-            "use App\\Providers\\VigilanceServiceProvider;\n",
-            "    VigilanceServiceProvider::class,\n",
-        ], '', $files->get($providers)));
     }
 
     /**

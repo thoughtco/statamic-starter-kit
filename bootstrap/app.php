@@ -19,10 +19,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withSchedule(function (Schedule $schedule) {
         // vigilance maintenance: keep its tables bounded, capture metrics
         // snapshots and keep the scheduled task monitors in sync
-        if (! class_exists(Vigilance::class)) {
-            return;
-        }
-
         $schedule->command('vigilance:prune')->daily();
         $schedule->command('vigilance:snapshot')->everyFiveMinutes();
         $schedule->command('vigilance:schedule-sync')->hourly();
