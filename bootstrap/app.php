@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Statamic\View\View;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Vigilance\Vigilance;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,10 +18,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withSchedule(function (Schedule $schedule) {
         // vigilance maintenance: keep its tables bounded, capture metrics
         // snapshots and keep the scheduled task monitors in sync
-        if (! class_exists(Vigilance::class)) {
-            return;
-        }
-
         $schedule->command('vigilance:prune')->daily();
         $schedule->command('vigilance:snapshot')->everyFiveMinutes();
         $schedule->command('vigilance:schedule-sync')->hourly();

@@ -7,7 +7,6 @@ use Illuminate\Support\ServiceProvider;
 use Statamic\Console\Commands\StaticWarm;
 use Statamic\Facades\CP\Nav;
 use Statamic\Fieldtypes;
-use Vigilance\Vigilance;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,12 +16,8 @@ class AppServiceProvider extends ServiceProvider
             return $next($urls->merge((new StaticWarmExtras)->handle()));
         });
 
-        // add vigilance to the tools navigation (only when it's installed)
+        // add vigilance to the tools navigation
         Nav::extend(function ($nav) {
-            if (! class_exists(Vigilance::class)) {
-                return;
-            }
-
             $nav->create('Vigilance')
                 ->section('Tools')
                 ->url('/'.config('vigilance.path', 'vigilance'))

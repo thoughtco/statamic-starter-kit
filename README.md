@@ -58,7 +58,7 @@ By default the following packages are added:
 - Some sites have articles (news / events .etc) which have sharing icons on them. This add-on generates the links for you so all you need to do is drop in the antlers tag. Documentation is available [here](https://statamic.com/addons/aerni/social-links).
 
 **Vigilance:**
-- Optional (the install asks, default yes). [Vigilance](https://github.com/anousss007/laravel-vigilance) runs the queue workers and gives a dashboard for monitoring jobs, artisan commands and the scheduler (it replaces Laravel Horizon). See [Queues & Vigilance](#queues--vigilance) below.
+- [Vigilance](https://github.com/anousss007/laravel-vigilance) runs the queue workers and gives a dashboard for monitoring jobs, artisan commands and the scheduler (it replaces Laravel Horizon). See [Queues & Vigilance](#queues--vigilance) below.
 
 **Statamic CP Resources:**
 - Allows the inclusion of any videos generated on for clients. If you generate a video on from a screen record on your own computer, it should be added here and the client pointed to this page.
@@ -84,7 +84,7 @@ We don’t use our own servers to send emails from, we rely on Postmark for deli
         - Add the API Key to `POSTMARK_TOKEN` env variable
         
 ### Queues & Vigilance
-Queued jobs (including static cache warming) run on Redis and are worked and monitored by [Vigilance](https://anousss007.github.io/laravel-vigilance/), which replaced Laravel Horizon. The install asks **"Do you want to add Vigilance?"** (default yes). Answering no removes `config/vigilance.php`, `app/Providers/VigilanceServiceProvider.php` and the `VIGILANCE_` values from `.env`, and doesn't install the package. You'd then need to run your own `queue:work` worker for the `default` and `recache` queues. The `.env.thoughtco` defaults are:
+Queued jobs (including static cache warming) run on Redis and are worked and monitored by [Vigilance](https://anousss007.github.io/laravel-vigilance/), which replaced Laravel Horizon. The `.env.thoughtco` defaults are:
 
 - `QUEUE_CONNECTION=redis`
 - `REDIS_DB`: `2` on local/staging and `1` on production (set by the install prompt), so the two environments don't share queue data if they're on the same Redis server.
@@ -100,7 +100,7 @@ Queued jobs (including static cache warming) run on Redis and are worked and mon
 
 Jobs get 1 try and a 60 second timeout.
 
-**Database:** Vigilance stores what it records (job/command/schedule runs, failures, metrics and APM data) in SQLite. When Vigilance is added, the install sets `DB_CONNECTION=sqlite` and comments out the MySQL `DB_` values, so Laravel uses `database/database.sqlite`. It creates that file, adds `*.sqlite*` to `database/.gitignore` so it's never committed, installs the package and runs `php artisan migrate --force`. `app/Providers/VigilanceServiceProvider.php` puts SQLite in WAL mode with a 5 second busy timeout, so the dashboard can read while Vigilance writes and busy moments wait instead of erroring with "database is locked". On a very busy site, lower `VIGILANCE_SAMPLE_RATE` or set `VIGILANCE_APM_ENABLED=false`.
+**Database:** Vigilance stores what it records (job/command/schedule runs, failures, metrics and APM data) in SQLite. The install sets `DB_CONNECTION=sqlite` and comments out the MySQL `DB_` values, so Laravel uses `database/database.sqlite`. It creates that file, adds `*.sqlite*` to `database/.gitignore` so it's never committed, and runs `php artisan migrate --force`. `app/Providers/VigilanceServiceProvider.php` puts SQLite in WAL mode with a 5 second busy timeout, so the dashboard can read while Vigilance writes and busy moments wait instead of erroring with "database is locked". On a very busy site, lower `VIGILANCE_SAMPLE_RATE` or set `VIGILANCE_APM_ENABLED=false`.
 
 **Vigilance `.env` values** (in `.env.thoughtco`, so they end up in every site's `.env`):
 
