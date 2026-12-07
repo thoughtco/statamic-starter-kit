@@ -7,6 +7,7 @@ use Illuminate\Support\ServiceProvider;
 use Statamic\Console\Commands\StaticWarm;
 use Statamic\Facades\CP\Nav;
 use Statamic\Fieldtypes;
+use Vigilance\Vigilance;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,11 +17,15 @@ class AppServiceProvider extends ServiceProvider
             return $next($urls->merge((new StaticWarmExtras)->handle()));
         });
 
-        // add horizon to the tools navigation
+        // add vigilance to the tools navigation (only when it's installed)
         Nav::extend(function ($nav) {
-            $nav->create('Horizon')
+            if (! class_exists(Vigilance::class)) {
+                return;
+            }
+
+            $nav->create('Vigilance')
                 ->section('Tools')
-                ->url('/horizon')
+                ->url('/'.config('vigilance.path', 'vigilance'))
                 ->icon('chart-monitoring-indicator')
                 ->attributes(['target' => '_blank']);
         });
