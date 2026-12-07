@@ -178,7 +178,7 @@ return [
             'vigilance:*',
             'boost:*',
             'package:discover',
-        ], Defaults::frameworkCommands()),
+        ], class_exists(Defaults::class) ? Defaults::frameworkCommands() : []),
     ],
 
     /*
@@ -263,7 +263,7 @@ return [
                 'env:encrypt',
                 'down',
                 'up',
-            ], Defaults::dangerousCommands()),
+            ], class_exists(Defaults::class) ? Defaults::dangerousCommands() : []),
         ],
     ],
 
