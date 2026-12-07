@@ -7,6 +7,7 @@ use Illuminate\Support\ServiceProvider;
 use Statamic\Console\Commands\StaticWarm;
 use Statamic\Facades\CP\Nav;
 use Statamic\Fieldtypes;
+use Vigilance\Vigilance;
 
 class AppServiceProvider extends ServiceProvider
 {

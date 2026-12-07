@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Statamic\View\View;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Vigilance\Vigilance;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
