@@ -56,6 +56,7 @@
                 style="aspect-ratio: {{ poster_image.ratio }}"
             {{ /if }}
         >
+            {{ if webm }}<source src="{{ webm }}" type="video/webm">{{ /if }}
             {{ if mp4 }}<source src="{{ mp4 }}" type="video/mp4">{{ /if }}
 
         </video>
