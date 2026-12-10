@@ -40,7 +40,14 @@ By default the following packages are added:
 - Address autocomplete needs `FORMS_PRO_ADDRESS_AUTOCOMPLETE_PROVIDER` (`google` or `geoapify`) and `FORMS_PRO_ADDRESS_AUTOCOMPLETE_KEY` in the `.env`. Use a browser key restricted to the site's domain, not the server-side `GOOGLE_MAPS_GEOCODING_API_KEY`.
 - Connection credentials (`FORMS_PRO_HUBSPOT_ACCESS_TOKEN`, `FORMS_PRO_MAILCHIMP_API_KEY` etc.) are added to the `.env` per site as needed; see the config file for the full list.
 - To customise the Antlers field templates, run `php artisan vendor:publish --tag=forms-pro-fields`. They're published to `resources/views/vendor/forms-pro/forms`.
-- If you're rendering Forms Pro features (multi-page, address autocomplete) in our own templates rather than Automagic Forms, publish its frontend JS with `php artisan vendor:publish --tag=forms-pro-frontend` (goes to `public/vendor/forms-pro/frontend`).
+- Forms Pro's frontend JS (the `formsPro` Alpine component for multi-page forms, plus address autocomplete) and Statamic's frontend helpers (`Statamic.$conditions`, needed for conditional fields) are imported from `vendor/` in `resources/js/site.js`, so nothing needs publishing.
+- **Field partials** (`resources/views/_partials/forms/fields/{type}`) cover every core form fieldtype and the Forms Pro Address field. The new form fieldtypes are stored as their underlying type, so Short Answer/Name/Email/Phone/Website use `text`, Long Answer `textarea`, Dropdown `select`, Multiple Choice `radio`, Number `integer`, Currency `float`, Date/Time Picker `date`/`time`, Upload `form_upload`, Heading `form_heading`, Paragraph `form_paragraph` and Banner `info`.
+  - Conditional fields work whenever the form tag has a JS driver (`js="alpine:form"`, `js="forms_pro_alpine"` etc.): each field is wrapped in an `x-if` built from its conditions.
+  - Binding: `driver="livewire"` and `driver="precognition"` keep working as before. Otherwise, with a JS driver, Statamic's own attributes are used (`x-model.fill` with the right scope). For `js="forms_pro_alpine_precognition:myscope"`/`js="alpine_precognition:myscope"` pass `alpine_scope="myscope"` to the partial if the scope isn't `form`.
+  - Errors: server errors are output for every driver, and errors from Forms Pro pages submitted in the background (`formsPro.errors`) are shown too.
+  - Optional partial params: `show_label`, `divClass`, `inputClass`.
+- The form panel (`_panels/form`) and `formHandler` (`resources/js/components/forms.js`) handle multi-page forms: pass `pages` (the page ids) to `formHandler` and render each page in `<template x-if="currentPage === 'page_id'">`. Pages before the last are posted in the background (the server picks the next page from the page logic), the last page goes through precognition, and `_page` is sent with every precognition request so validation runs against the current page.
+- `resources/views/forms.antlers.html` is a working multi-page example using `js="forms_pro_alpine"` (pages, back/next buttons, button labels, page logic and restrictions all come from the CP).
 - Documentation is available [here](https://statamic.dev/frontend/forms-pro)
 
 **Livewire**

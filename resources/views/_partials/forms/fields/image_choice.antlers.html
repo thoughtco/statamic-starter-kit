@@ -1,0 +1,30 @@
+{{# Image Choice form fieldtype. Radios, or checkboxes when multiple selections are allowed. #}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); $multipleOptions = count($options ?? []) > 1; ?}}
+{{ partial src="_partials/forms/fields/_wrapper" tag="fieldset" wrapper_class="input image-choice" }}
+
+    {{ partial src="_partials/forms/fields/_label_above_instructions" legend="true" }}
+
+    <div class="image-choice-options"{{ if columns }} style="--columns: {{ columns }}"{{ /if }}>
+    {{ options }}
+        <label for="{{ id }}-{{ key | slugify }}" class="image-choice-el">
+            <input
+                type="{{ multiple ? 'checkbox' : 'radio' }}"
+                id="{{ id }}-{{ key | slugify }}"
+                name="{{ name ?? handle }}{{ multiple ?= '[]' }}"
+                value="{{ key }}"
+                {{ if multiple }}
+                    {{ if value | in_array(key) }}checked{{ /if }}
+                {{ elseif (value | to_string) === (key | to_string) }}
+                    checked
+                {{ /if }}
+                {{ partial src="_partials/forms/fields/_attributes" :no_init="multiple" :no_required="multiple && multipleOptions" }}
+            >
+            {{ if image }}<img src="{{ image }}" alt="" loading="lazy"{{ if aspect_ratio }} style="aspect-ratio: {{ aspect_ratio }}"{{ /if }}>{{ /if }}
+            <span>{{ label ?? key }}</span>
+        </label>
+    {{ /options }}
+    </div>
+
+    {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
+
+{{ /partial }}

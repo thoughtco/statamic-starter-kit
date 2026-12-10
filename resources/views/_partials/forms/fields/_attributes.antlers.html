@@ -1,0 +1,29 @@
+{{#
+    Binding, validation and accessibility attributes shared by the inputs.
+    Output inside the element's opening tag.
+
+    driver="livewire"     - wire:model
+    driver="precognition" - our own formHandler/precognition binding (form.{handle})
+    a JS driver on the form tag (alpine, forms_pro_alpine, forms_pro_alpine_precognition)
+                          - Statamic's own attributes (x-model.fill with the right scope, @change validate)
+    no driver             - native required
+
+    Params:
+        no_init     - skip the precognition x-init (checkbox groups)
+        no_required - skip the required attribute (checkbox groups with more than one option)
+        alpine_scope - Alpine scope for the precognition JS drivers, defaults to "form"
+#}}
+{{ $precognition = driver == 'precognition' || ((js_driver ?? '') | contains('precognition')) }}
+{{ if driver == 'livewire' }}
+    wire:model.blur="{{ if model_prefix }}{{ model_prefix }}.{{ /if }}{{ handle }}"
+{{ elseif driver == 'precognition' }}
+    :aria-invalid="form.invalid('{{ handle }}')"
+    x-model="form.{{ handle }}"
+    {{ unless no_init }}x-init="form.{{ handle }} ??= {{ (old ?? value ?? '') | to_json | sanitize }}"{{ /unless }}
+    @change="form.validate('{{ handle }}')"
+{{ elseif js_driver }}
+    {{ js_attributes }}
+    {{ if $precognition }}:aria-invalid="{{ alpine_scope ?? 'form' }}.invalid('{{ handle }}')"{{ /if }}
+{{ /if }}
+{{ if (validate | contains('required')) && ! no_required && driver != 'livewire' && ! $precognition }}required{{ /if }}
+{{ if error && ! $precognition }}aria-invalid="true" aria-describedby="{{ id }}-error"{{ elseif instructions }}aria-describedby="{{ id }}-instructions"{{ /if }}

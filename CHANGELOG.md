@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Forms Pro (`statamic/forms-pro`) as a dependency, with `config/statamic/forms-pro.php` exported. Automagic Forms stay enabled at the default `/forms` route (each form still has to opt in from the CP).
 - Forms Pro address autocomplete variables (`FORMS_PRO_ADDRESS_AUTOCOMPLETE_PROVIDER`, `FORMS_PRO_ADDRESS_AUTOCOMPLETE_KEY`) in `.env.thoughtco`.
 - `/forms/*` excluded from static caching so Automagic Forms (and their multi-page progress) aren't cached.
+- Form field partials for every core form fieldtype and the Forms Pro Address field (`integer`, `float`, `date`, `time`, `toggle`, `yes_no`, `form_upload`, `dictionary`, `image_choice`, `opinion_scale`, `star_rating`, `ranking`, `group`, `form_heading`, `form_paragraph`, `info`, `spacer`, `hidden`, `address`), plus shared `_wrapper` and `_attributes` partials.
+- Conditional field logic in the field partials (`x-if` on `show_field`) when the form uses a JS driver.
+- Statamic's frontend helpers and Forms Pro's frontend JS imported in `resources/js/site.js`.
 - Vigilance (`anousss007/vigilance`) as the queue worker supervisor and monitoring dashboard, replacing Laravel Horizon. `config/vigilance.php` is exported with a single `supervisor-1` working the `default` and `recache` queues (10 processes on production, 3 on staging/local, 1 try, 60 second timeout, same as the old Horizon setup).
 - `app/Providers/VigilanceServiceProvider.php` with the `viewVigilance` gate (open on local, otherwise `@thoughtcollective.com` emails only), registered in `bootstrap/providers.php`.
 - Sites now use SQLite: the install sets `DB_CONNECTION=sqlite`, creates `database/database.sqlite` (git-ignored) and runs `migrate --force` for Vigilance's tables.
@@ -22,6 +25,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Form field partials rewritten for Statamic 6.44 / Forms Pro: they use the generated field `id` and `name` (nested Group fields now work), respect default and old values, output server errors for every driver, show Forms Pro page errors, support the `forms_pro_alpine` / precognition JS drivers, use fieldsets and legends for radios and checkboxes, and keep labels for screen readers when `show_label` is off. `divClass` and `inputClass` are now applied.
+- `resources/views/forms.antlers.html` is now a Forms Pro multi-page example.
+- `formHandler` supports Forms Pro multi-page forms (`pages` param, `currentPage`, `isFinalPage`, `goToPreviousPage()`), and the form panel renders every page with back/next buttons and the button labels from the CP. The panel's fields now use `driver="precognition"`, so `formHandler`'s errors and bindings reach them, and Turnstile only shows on the last page.
+- Precognition fields no longer overwrite what's been typed when a page is shown again (`x-init` uses `??=`).
+- Forms Pro Address partial has its own markup so it binds correctly in scoped Alpine forms.
 - The CP **Tools** nav link now points to Vigilance (`/vigilance`) instead of Horizon.
 - `StarterKitPostInstall.php` no longer installs Horizon. It runs `php artisan migrate --force` instead, warning rather than failing if migrations fail.
 - `resources/blueprints/collections/news/news.yaml`: bumped `earliest_date` to a more current date.

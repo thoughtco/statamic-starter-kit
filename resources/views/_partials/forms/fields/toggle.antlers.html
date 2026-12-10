@@ -1,0 +1,30 @@
+{{# Toggle form fieldtype. Posts 1 when ticked, 0 when not. #}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); ?}}
+{{ partial src="_partials/forms/fields/_wrapper" wrapper_class="input toggle" }}
+
+    {{ partial src="_partials/forms/fields/_label_above_instructions" }}
+
+    <div class="checkbox-el">
+
+        {{ if driver != 'livewire' && driver != 'precognition' }}
+        <input type="hidden" name="{{ name ?? handle }}" value="0">
+        {{ /if }}
+
+        <input
+            type="checkbox"
+            id="{{ id }}-toggle"
+            name="{{ name ?? handle }}"
+            value="1"
+            {{ if value && value !== '0' }}checked{{ /if }}
+            {{ partial src="_partials/forms/fields/_attributes" no_init="true" }}
+        />
+
+        <span></span>
+
+        <label for="{{ id }}-toggle">{{ inline_label ?? display }}</label>
+
+    </div>
+
+    {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
+
+{{ /partial }}

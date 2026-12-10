@@ -1,8 +1,14 @@
-
-    {{ if show_label }}
-    <label for="fld-{{ handle | replace('.', '-') }}">{{ display }}{{ if validate | contains('required') }} *{{ /if }}</label>
+{{#
+    Params:
+        legend - use a <legend> for fields with several inputs (wrap the field in a fieldset)
+    Without show_label the label is still output for screen readers.
+#}}
+    {{ if legend }}
+    <legend{{ unless show_label }} class="sr-only"{{ /unless }}>{{ display }}{{ if validate | contains('required') }} *{{ /if }}</legend>
+    {{ else }}
+    <label for="{{ id }}"{{ unless show_label }} class="sr-only"{{ /unless }}>{{ display }}{{ if validate | contains('required') }} *{{ /if }}</label>
     {{ /if }}
 
-	{{ if instructions && instructions_position == 'above' }}
-	<p class="form-instructions-above" id="fld-{{ handle | replace('.', '-') }}-instructions">{{ instructions }}</p>
+	{{ if instructions && (instructions_position ?? 'above') == 'above' }}
+	<p class="form-instructions-above" id="{{ id }}-instructions">{{ instructions }}</p>
 	{{ /if }}

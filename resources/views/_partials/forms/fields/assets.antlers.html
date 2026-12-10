@@ -1,22 +1,27 @@
-<div class="input assets">
+{{# Assets and the Upload form fieldtype (form_upload) #}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); $precognition = ($driver ?? null) === 'precognition' || str_contains($js_driver ?? '', 'precognition'); ?}}
+{{ partial src="_partials/forms/fields/_wrapper" wrapper_class="input assets" }}
 
     {{ partial src="_partials/forms/fields/_label_above_instructions" }}
 
       <input
             type="file"
-            name="{{ handle }}{{ if max_files !== 1 }}[]{{ /if }}"
-            id="fld-{{ handle | replace('.', '-') }}"
+            name="{{ name ?? handle }}{{ if max_files !== 1 }}[]{{ /if }}"
+            id="{{ id }}"
             {{ if max_files !== 1 }}multiple{{ /if }}
             {{ if driver == 'precognition' }}
                 @change="form.{{ handle }} = $event.target.files{{ if max_files === 1 }}[0]{{ /if }}; form.validate('{{ handle }}')"
             {{ elseif driver == 'livewire' }}
                 wire:model.blur="{{ if model_prefix }}{{ model_prefix }}.{{ /if }}{{ handle }}"
+            {{ elseif precognition }}
+                @change="{{ alpine_scope ?? 'form' }}.{{ handle }} = $event.target.files{{ if max_files === 1 }}[0]{{ /if }}; {{ alpine_scope ?? 'form' }}.validate('{{ handle }}')"
             {{ else }}
-                {{ if validate | contains('required') }} required{{ /if }}
+                {{ if js_driver }}{{ js_attributes }}{{ /if }}
+                {{ if validate | contains('required') }}required{{ /if }}
             {{ /if }}
-            {{ if instructions }} aria-describedBy="fld-{{ handle }}-instructions" {{ /if }}
+            {{ if error && ! precognition }}aria-invalid="true" aria-describedby="{{ id }}-error"{{ elseif instructions }}aria-describedby="{{ id }}-instructions"{{ /if }}
         />
 
     {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
 
-</div>
+{{ /partial }}

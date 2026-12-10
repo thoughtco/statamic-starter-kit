@@ -1,13 +1,22 @@
 
 	{{ if instructions && instructions_position == 'below' }}
-	<p class="form-instructions-below" id="fld-{{ handle | replace('.', '-') }}-instructions">{{ instructions }}</p>
+	<p class="form-instructions-below" id="{{ id }}-instructions">{{ instructions }}</p>
 	{{ /if }}
 
-    {{ if driver == 'precognition' }}
-    <span class="error-message" x-show="form.invalid('{{ handle }}')" x-text="form.errors.{{ handle }}"></span>
-    {{ elseif driver == 'livewire' }}
+    {{ if driver == 'livewire' }}
     	{{? $error = Arr::get($errors, ($model_prefix ? $model_prefix.'.' : '').$handle, []) ?}}
 		{{ if (error | count) }}
-	<span class="error-message">{{ error | join('<br />') }}</span>
+	<span class="error-message" id="{{ id }}-error">{{ error | join('<br />') }}</span>
 		{{ /if }}
+    {{ elseif driver == 'precognition' }}
+    <span class="error-message" id="{{ id }}-error" x-cloak x-show="form.invalid('{{ handle }}')" x-text="form.errors['{{ handle }}']"></span>
+    {{ elseif (js_driver ?? '') | contains('precognition') }}
+    <span class="error-message" id="{{ id }}-error" x-cloak x-show="{{ alpine_scope ?? 'form' }}.invalid('{{ handle }}')" x-text="{{ alpine_scope ?? 'form' }}.errors['{{ handle }}']"></span>
+    {{ elseif error }}
+    <span class="error-message" id="{{ id }}-error">{{ error }}</span>
+    {{ /if }}
+
+    {{# errors from a Forms Pro page that was submitted in the background (every page but the last) #}}
+    {{ if (js_driver ?? '') | contains('forms_pro') }}
+    <span class="error-message" x-cloak x-show="formsPro.errors['{{ handle }}']" x-text="formsPro.errors['{{ handle }}']"></span>
     {{ /if }}

@@ -1,0 +1,63 @@
+{{#
+    Forms Pro Address fieldtype.
+    Same structure and data-* hooks as Forms Pro's own template (so its autocomplete JS works), but each
+    line uses _attributes so it binds correctly with every driver, including scoped Alpine forms
+    (js="alpine:form"), where Forms Pro's template binds to the wrong place.
+    Autocomplete needs FORMS_PRO_ADDRESS_AUTOCOMPLETE_PROVIDER/_KEY and Forms Pro's frontend JS
+    (imported in resources/js/site.js).
+#}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); ?}}
+{{ partial src="_partials/forms/fields/_wrapper" tag="fieldset" wrapper_class="input address" }}
+
+    {{ partial src="_partials/forms/fields/_label_above_instructions" legend="true" }}
+
+    <div
+        data-forms-pro-address
+        data-labels="{{ address_labels | entities }}"
+        {{ if autocomplete }}data-autocomplete="{{ autocomplete | entities }}"{{ /if }}
+    >
+        {{ address_fields }}
+            <div class="input" data-address-field="{{ address_handle }}">
+                <label for="{{ id }}">{{ display }}{{ if validate | contains('required') }} *{{ /if }}</label>
+                {{ if address_handle == 'country' }}
+                    <select
+                        id="{{ id }}"
+                        name="{{ name }}"
+                        autocomplete="country"
+                        data-address-input="country"
+                        {{ if inputClass }}class="{{ inputClass }}"{{ /if }}
+                        {{ partial src="_partials/forms/fields/_attributes" }}
+                    >
+                        <option value=""></option>
+                        {{ countries }}
+                            <option value="{{ code }}"{{ if code == value }} selected{{ /if }}>{{ name }}</option>
+                        {{ /countries }}
+                    </select>
+                {{ else }}
+                    <input
+                        type="text"
+                        id="{{ id }}"
+                        name="{{ name }}"
+                        {{ if driver != 'precognition' && driver != 'livewire' }}value="{{ value | sanitize }}"{{ /if }}
+                        autocomplete="{{ html_autocomplete }}"
+                        data-address-input="{{ address_handle }}"
+                        {{ if inputClass }}class="{{ inputClass }}"{{ /if }}
+                        {{ partial src="_partials/forms/fields/_attributes" }}
+                    >
+                {{ /if }}
+                {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
+            </div>
+        {{ /address_fields }}
+
+        {{ if autocomplete }}
+            {{# the suggestions dropdown, cloned by Forms Pro's JS when "Line 1" is focused #}}
+            <template data-address-suggestions>
+                <ul>
+                    <li data-address-option><span data-address-label></span></li>
+                    <li data-address-attribution></li>
+                </ul>
+            </template>
+        {{ /if }}
+    </div>
+
+{{ /partial }}

@@ -1,0 +1,5 @@
+{{# Heading form fieldtype (display only, no input) #}}
+{{ partial src="_partials/forms/fields/_wrapper" wrapper_class="form-heading" }}
+    <h2>{{ heading ?? display }}</h2>
+    {{ if subheading }}<p>{{ subheading }}</p>{{ /if }}
+{{ /partial }}

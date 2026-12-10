@@ -1,27 +1,32 @@
-<div class="input">
+{{#
+    Used for Text and the Short Answer, Name, Email, Phone and Website form fieldtypes,
+    and (via integer, float, date, time) Number, Currency, Date Picker and Time Picker.
+
+    Params (used by the partials that include this one):
+        input_type, fallback_autocomplete, fallback_step
+#}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); ?}}
+{{ partial src="_partials/forms/fields/_wrapper" wrapper_class="input" }}
 
     {{ partial src="_partials/forms/fields/_label_above_instructions" }}
 
+    {{ if currency_symbol }}<span class="input-prefix">{{ currency_symbol }}</span>{{ /if }}
+
 	<input
         type="{{ input_type ?? 'text' }}"
-        id="fld-{{ handle | replace('.', '-') }}"
-        name="{{ handle }}"
-        {{ if autocomplete }} autocomplete="{{ autocomplete }}"{{ /if }}
-        {{ if placeholder }} placeholder="{{ placeholder }}{{ if validate | contains('required') }} *{{ /if }}"{{ /if }}
-        {{ if instructions }}aria-describedBy="fld-{{ handle }}-instructions"{{ /if }}
-        {{ if driver == 'precognition' }}
-            :aria-invalid="form.invalid('{{ handle }}')"
-		    x-model="form.{{ handle }}"
-            x-init="form.{{ handle }} = {{ (old ?? value ?? '') | to_json | sanitize }}"
-	  	    @change="form.validate('{{ handle }}')"
-        {{ elseif driver == 'livewire' }}wire:model.blur="{{ if model_prefix }}{{ model_prefix }}.{{ /if }}{{ handle }}"
-            {{ if old }} value="{{ old | sanitize }}"{{ /if }}
-        {{ else }}
-            {{ if (validate | contains('required')) }} required{{ /if }}
-        {{ /if }}
-        {{ if character_limit }} maxlength="{{ character_limit }}"{{ /if }}
+        id="{{ id }}"
+        name="{{ name ?? handle }}"
+        {{ if driver != 'precognition' && driver != 'livewire' }}value="{{ value | sanitize }}"{{ /if }}
+        {{ if inputClass }}class="{{ inputClass }}"{{ /if }}
+        {{ if autocomplete || fallback_autocomplete }}autocomplete="{{ autocomplete ?? fallback_autocomplete }}"{{ /if }}
+        {{ if placeholder }}placeholder="{{ placeholder }}{{ if validate | contains('required') }} *{{ /if }}"{{ /if }}
+        {{ if character_limit }}maxlength="{{ character_limit }}"{{ /if }}
+        {{ if min || min === 0 }}min="{{ min }}"{{ /if }}
+        {{ if max || max === 0 }}max="{{ max }}"{{ /if }}
+        {{ if step || fallback_step }}step="{{ step ?? fallback_step }}"{{ /if }}
+        {{ partial src="_partials/forms/fields/_attributes" }}
     />
 
     {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
 
-</div>
+{{ /partial }}

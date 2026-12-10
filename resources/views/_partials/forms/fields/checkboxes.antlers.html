@@ -1,26 +1,29 @@
-<div class="input checkbox {{ if inline }}checkbox-inline{{ /if }}">
+{{#
+    Checkboxes form fieldtype.
+    A single option posts a single value (name="handle"), more than one posts an array (name="handle[]").
+#}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); $multipleOptions = count($options ?? []) > 1; ?}}
+{{ partial src="_partials/forms/fields/_wrapper" tag="fieldset" :wrapper_class="inline ? 'input checkbox checkbox-inline' : 'input checkbox'" }}
 
-    {{ partial src="_partials/forms/fields/_label_above_instructions" }}
+    {{ partial src="_partials/forms/fields/_label_above_instructions" legend="true" }}
 
-{{ $counter = 1 }}
-{{ foreach:options as="value|label" }}
+    {{# so unticking every box still posts the field (matters for Forms Pro pages you come back to) #}}
+    {{ if multipleOptions && driver != 'livewire' && driver != 'precognition' }}
+    <input type="hidden" name="{{ name ?? handle }}[]">
+    {{ /if }}
+
+{{ foreach:options as="option|label" }}
 
     <div class="checkbox-el">
 
         <input
             type="checkbox"
-            id="fld-{{ handle | replace('.', '-') }}-{{ $counter }}"
-            name="{{ handle }}{{ if (options | count) > 1 }}[]{{ /if }}"
-            value="{{ value }}"
-            {{ (old | in_array(value)) ?= 'checked' }}
-            {{ if instructions }} aria-describedBy="fld-{{ handle }}-instructions" {{ /if }}
-            {{ if driver == 'precognition' }}
-                :aria-invalid="form.invalid('{{ handle }}')"
-                x-model="form.{{ handle }}"
-	            @change="form.validate('{{ handle }}')"
-            {{ elseif driver == 'livewire' }}
-                wire:model.blur="{{ if model_prefix }}{{ model_prefix }}.{{ /if }}{{ handle }}"
-
+            id="{{ id }}-{{ option | slugify }}"
+            name="{{ name ?? handle }}{{ if multipleOptions }}[]{{ /if }}"
+            value="{{ option }}"
+            {{ if (value | in_array(option)) || ((value | to_string) === (option | to_string)) }}checked{{ /if }}
+            {{ partial src="_partials/forms/fields/_attributes" no_init="true" :no_required="multipleOptions" }}
+            {{ if driver == 'livewire' }}
                 {{?
                     $initAsArray = false;
                     if (isset($model_prefix) && count($options) > 1 && ! Arr::get($$model_prefix, $handle)) {
@@ -29,21 +32,17 @@
                 ?}}
 
                 {{ if initAsArray }}wire:init="$set('{{ if model_prefix }}{{ model_prefix }}.{{ /if }}{{ handle }}', [])"{{ /if }}
-            {{ else }}
-                {{ if validate | contains('required') }} required{{ /if }}
             {{ /if }}
         />
 
         <span></span>
 
-        <label for="fld-{{ handle | replace('.', '-') }}-{{ $counter }}">{{ label }}{{ if validate | contains('required') }} *{{ /if }}</label>
+        <label for="{{ id }}-{{ option | slugify }}">{{ label ?? option }}</label>
 
     </div>
-
-    {{ $counter += 1 }}
 
 {{ /foreach:options }}
 
     {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
 
-</div>
+{{ /partial }}

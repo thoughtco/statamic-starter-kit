@@ -1,32 +1,25 @@
-<div class="input select">
+{{# Select and the Dropdown form fieldtype (and Dictionary) #}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); ?}}
+{{ partial src="_partials/forms/fields/_wrapper" wrapper_class="input select" }}
 
     {{ partial src="_partials/forms/fields/_label_above_instructions" }}
 
     <select
-        id="fld-{{ handle | replace('.', '-') }}"
-        name="{{ handle }}{{ multiple ?= "[]" }}"
-        {{ if autocomplete }} autocomplete="{{ autocomplete }}"{{ /if }}
-        {{ if instructions }} aria-describedBy="fld-{{ handle }}-instructions" {{ /if }}
-        {{ multiple ?= " multiple" }}
-        {{ if driver == 'precognition' }}
-            :aria-invalid="form.invalid('{{ handle }}')"
-		    x-model="form.{{ handle }}"
-            x-init="form.{{ handle }} = {{ (old ?? value ?? '') | to_json | sanitize }}"
-	  	    @change="form.validate('{{ handle }}')"
-        {{ elseif driver == 'livewire' }}
-            wire:model.blur="{{ if model_prefix }}{{ model_prefix }}.{{ /if }}{{ handle }}"
-        {{ else }}
-            {{ if validate | contains('required') }} required{{ /if }}
-        {{ /if }}
+        id="{{ id }}"
+        name="{{ name ?? handle }}{{ multiple ?= '[]' }}"
+        {{ if inputClass }}class="{{ inputClass }}"{{ /if }}
+        {{ if autocomplete }}autocomplete="{{ autocomplete }}"{{ /if }}
+        {{ multiple ?= 'multiple' }}
+        {{ partial src="_partials/forms/fields/_attributes" }}
     >
         {{ unless multiple }}
-            <option value>Please select...</option>
+            <option value>{{ if placeholder }}{{ placeholder }}{{ else }}{{ trans key="Please select..." }}{{ /if }}</option>
         {{ /unless }}
-        {{ foreach:options as="value|label" }}
-            <option value="{{ value }}"{{ if (old | in_array(value)) || (old === value) }} selected{{ /if }}>{{ label }}</option>
+        {{ foreach:options as="option|label" }}
+            <option value="{{ option }}"{{ if multiple }}{{ if value | in_array(option) }} selected{{ /if }}{{ elseif (value | to_string) === (option | to_string) }} selected{{ /if }}>{{ label ?? option }}</option>
         {{ /foreach:options }}
     </select>
 
     {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
 
-</div>
+{{ /partial }}

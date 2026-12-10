@@ -1,0 +1,15 @@
+{{# Group form fieldtype. Renders each nested field with its own partial (handles are dotted, e.g. "details.name"). #}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); ?}}
+{{ partial src="_partials/forms/fields/_wrapper" tag="fieldset" wrapper_class="input group" }}
+
+    {{ if display && ! hide_display }}<legend>{{ display }}</legend>{{ /if }}
+
+	{{ if instructions }}
+	<p class="form-instructions-above" id="{{ id }}-instructions">{{ instructions }}</p>
+	{{ /if }}
+
+    {{ fields }}
+        {{ partial src="_partials/forms/fields/{type}" }}
+    {{ /fields }}
+
+{{ /partial }}

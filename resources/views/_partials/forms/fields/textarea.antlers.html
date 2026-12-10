@@ -1,26 +1,19 @@
-<div class="input textarea">
+{{# Textarea and the Long Answer form fieldtype #}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); ?}}
+{{ partial src="_partials/forms/fields/_wrapper" wrapper_class="input textarea" }}
 
     {{ partial src="_partials/forms/fields/_label_above_instructions" }}
 
 	<textarea
-        id="fld-{{ handle | replace('.', '-') }}"
-        name="{{ handle }}"
-        {{ if autocomplete }} autocomplete="{{ autocomplete }}"{{ /if }}
-        {{ if instructions }} aria-describedBy="fld-{{ handle }}-instructions" {{ /if }}
-        {{ if placeholder }} placeholder="{{ placeholder }}{{ if validate|contains:required }} *{{ /if }}"{{ /if }}
-        {{ if character_limit }} maxlength="{{ character_limit }}"{{ /if }}
-        {{ if driver == 'precognition' }}
-            :aria-invalid="form.invalid('{{ handle }}')"
-		    x-model="form.{{ handle }}"
-            x-init="form.{{ handle }} = {{ (old ?? value ?? '') | to_json | sanitize }}"
-	  	    @change="form.validate('{{ handle }}')"
-        {{ elseif driver == 'livewire' }}
-            wire:model.blur="{{ if model_prefix }}{{ model_prefix }}.{{ /if }}{{ handle }}"
-        {{ else }}
-            {{ if (validate | contains('required')) }} required{{ /if }}
-        {{ /if }}
-    >{{ old | sanitize }}</textarea>
+        id="{{ id }}"
+        name="{{ name ?? handle }}"
+        {{ if inputClass }}class="{{ inputClass }}"{{ /if }}
+        {{ if autocomplete }}autocomplete="{{ autocomplete }}"{{ /if }}
+        {{ if placeholder }}placeholder="{{ placeholder }}{{ if validate | contains('required') }} *{{ /if }}"{{ /if }}
+        {{ if character_limit }}maxlength="{{ character_limit }}"{{ /if }}
+        {{ partial src="_partials/forms/fields/_attributes" }}
+    >{{ if driver != 'precognition' && driver != 'livewire' }}{{ value | sanitize }}{{ /if }}</textarea>
 
     {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
 
-</div>
+{{ /partial }}
