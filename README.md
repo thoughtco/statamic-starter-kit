@@ -32,6 +32,17 @@ By default the following packages are added:
 - Not needed on every site, so isn’t brought into the layout via Antlers.
 - Full output information is available [here](https://packagist.org/packages/thoughtco/statamic-cookiepanel)
 
+**Forms Pro:**
+- Statamic's first-party forms add-on (`statamic/forms-pro`): multi-page forms with conditional page logic, Automagic Forms (a hosted, branded URL per form), form summaries/charts in the CP, connections (Google Sheets, HubSpot, Kit, Mailchimp, Mailcoach, Slack, Twilio), unique instances per entry, and extra fieldtypes including Address.
+- **Commercial add-on:** free to use on local/staging, but a Forms Pro license must be bought on the Statamic Marketplace and added to the site's statamic.com license before it goes live.
+- Requires Statamic `^6.44`.
+- Config lives in `config/statamic/forms-pro.php`. Automagic Forms are switched on globally but each form has to opt in from its settings in the CP, so nothing is exposed until someone turns it on. URLs are `/forms/{handle}` and are excluded from static caching.
+- Address autocomplete needs `FORMS_PRO_ADDRESS_AUTOCOMPLETE_PROVIDER` (`google` or `geoapify`) and `FORMS_PRO_ADDRESS_AUTOCOMPLETE_KEY` in the `.env`. Use a browser key restricted to the site's domain, not the server-side `GOOGLE_MAPS_GEOCODING_API_KEY`.
+- Connection credentials (`FORMS_PRO_HUBSPOT_ACCESS_TOKEN`, `FORMS_PRO_MAILCHIMP_API_KEY` etc.) are added to the `.env` per site as needed; see the config file for the full list.
+- To customise the Antlers field templates, run `php artisan vendor:publish --tag=forms-pro-fields`. They're published to `resources/views/vendor/forms-pro/forms`.
+- If you're rendering Forms Pro features (multi-page, address autocomplete) in our own templates rather than Automagic Forms, publish its frontend JS with `php artisan vendor:publish --tag=forms-pro-frontend` (goes to `public/vendor/forms-pro/frontend`).
+- Documentation is available [here](https://statamic.dev/frontend/forms-pro)
+
 **Livewire**
 - A Laravel Livewire integration for Statamics Antlers engine.
 - Full information for this integration is available [here](https://packagist.org/packages/marcorieser/statamic-livewire)

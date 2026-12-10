@@ -60,7 +60,8 @@ return [
         'class' => null,
 
         'urls' => [
-            //
+            // forms pro automagic forms (multi-page progress is held in the session)
+            '/forms/*',
         ],
 
     ],

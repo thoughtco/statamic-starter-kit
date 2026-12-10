@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Forms Pro (`statamic/forms-pro`) as a dependency, with `config/statamic/forms-pro.php` exported. Automagic Forms stay enabled at the default `/forms` route (each form still has to opt in from the CP).
+- Forms Pro address autocomplete variables (`FORMS_PRO_ADDRESS_AUTOCOMPLETE_PROVIDER`, `FORMS_PRO_ADDRESS_AUTOCOMPLETE_KEY`) in `.env.thoughtco`.
+- `/forms/*` excluded from static caching so Automagic Forms (and their multi-page progress) aren't cached.
 - Vigilance (`anousss007/vigilance`) as the queue worker supervisor and monitoring dashboard, replacing Laravel Horizon. `config/vigilance.php` is exported with a single `supervisor-1` working the `default` and `recache` queues (10 processes on production, 3 on staging/local, 1 try, 60 second timeout, same as the old Horizon setup).
 - `app/Providers/VigilanceServiceProvider.php` with the `viewVigilance` gate (open on local, otherwise `@thoughtcollective.com` emails only), registered in `bootstrap/providers.php`.
 - Sites now use SQLite: the install sets `DB_CONNECTION=sqlite`, creates `database/database.sqlite` (git-ignored) and runs `migrate --force` for Vigilance's tables.
