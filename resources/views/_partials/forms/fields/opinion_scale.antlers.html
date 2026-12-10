@@ -1,0 +1,33 @@
+{{# Opinion Scale form fieldtype. A row of radios with optional low / middle / high labels. #}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); ?}}
+{{ partial src="_partials/forms/fields/_wrapper" tag="fieldset" wrapper_class="input opinion-scale" }}
+
+    {{ partial src="_partials/forms/fields/_label_above_instructions" legend="true" }}
+
+    <div class="opinion-scale-options">
+    {{ foreach:scale_values as="scale_value" }}
+        {{ middle_index = "{{ total_results | subtract:1 | divide:2 | floor }}" }}
+        <label for="{{ id }}-{{ scale_value }}">
+            <input
+                type="radio"
+                id="{{ id }}-{{ scale_value }}"
+                name="{{ name ?? handle }}"
+                value="{{ scale_value }}"
+                {{ if (value | to_string) === (scale_value | to_string) }}checked{{ /if }}
+                {{ partial src="_partials/forms/fields/_attributes" }}
+            >
+            <span>{{ scale_value }}</span>
+            {{ if first && low_label }}
+                <small>{{ low_label }}</small>
+            {{ elseif index == middle_index && middle_label }}
+                <small>{{ middle_label }}</small>
+            {{ elseif last && high_label }}
+                <small>{{ high_label }}</small>
+            {{ /if }}
+        </label>
+    {{ /foreach:scale_values }}
+    </div>
+
+    {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
+
+{{ /partial }}

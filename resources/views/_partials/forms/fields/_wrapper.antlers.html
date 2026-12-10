@@ -1,0 +1,19 @@
+{{#
+    Wraps every field partial.
+
+    Conditional logic: when the form tag uses a JS driver (js="alpine", js="forms_pro_alpine" etc.)
+    Statamic gives each field a `show_field` expression built from the conditions set in the form
+    builder. The field sits in an x-if so a hidden field is removed from the DOM and isn't submitted
+    or validated. If Statamic's frontend helpers aren't loaded the field is always shown rather
+    than throwing.
+
+    Params:
+        wrapper_class - default classes for the wrapper
+        divClass      - overrides wrapper_class (passed in from panels)
+        tag           - wrapper element, "fieldset" for fields with several inputs
+#}}
+{{ if show_field }}<template x-if="! window.Statamic?.$conditions || {{ show_field }}">{{ /if }}
+<{{ tag ?? 'div' }} class="{{ divClass ?? wrapper_class }}" data-field="{{ handle }}"{{ if width }} data-width="{{ width }}"{{ /if }}>
+{{ slot }}
+</{{ tag ?? 'div' }}>
+{{ if show_field }}</template>{{ /if }}

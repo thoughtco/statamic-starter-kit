@@ -1,0 +1,5 @@
+{{# Banner form fieldtype (display only, no input) #}}
+{{ partial src="_partials/forms/fields/_wrapper" wrapper_class="form-banner" }}
+    {{ if icon }}{{ svg :src="icon" class="form-banner-icon" }}{{ /if }}
+    {{ content | markdown }}
+{{ /partial }}

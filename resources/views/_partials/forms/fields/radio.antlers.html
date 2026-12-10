@@ -1,27 +1,20 @@
-<div class="input radio">
+{{# Radio and the Multiple Choice and Yes / No form fieldtypes #}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); ?}}
+{{ partial src="_partials/forms/fields/_wrapper" tag="fieldset" :wrapper_class="inline ? 'input radio radio-inline' : 'input radio'" }}
 
-    {{ partial src="_partials/forms/fields/_label_above_instructions" }}
+    {{ partial src="_partials/forms/fields/_label_above_instructions" legend="true" }}
 
-    {{ foreach:options as="value|label" }}
-        <label>
+    {{ foreach:options as="option|label" }}
+        <label for="{{ id }}-{{ option | slugify }}">
             <input
                 type="radio"
-                name="{{ handle }}"
-                value="{{ value }}"
-                {{ old === value ?= " checked" }}
-                {{ if instructions }} aria-describedBy="fld-{{ handle }}-instructions" {{ /if }}
-                {{ if driver == 'precognition' }}
-                    :aria-invalid="form.invalid('{{ handle }}')"
-		            x-model="form.{{ handle }}"
-                    {{ if old }}x-init="form.{{ handle }} = {{ old | to_json | sanitize }}"{{ /if }}
-	  	            @change="form.validate('{{ handle }}')"
-                {{ elseif driver == 'livewire' }}
-                    wire:model.blur="{{ if model_prefix }}{{ model_prefix }}.{{ /if }}{{ handle }}"
-                {{ else }}
-                    {{ if validate | contains('required') }} required{{ /if }}
-                {{ /if }}
+                id="{{ id }}-{{ option | slugify }}"
+                name="{{ name ?? handle }}"
+                value="{{ option }}"
+                {{ if (value | to_string) === (option | to_string) }}checked{{ /if }}
+                {{ partial src="_partials/forms/fields/_attributes" }}
             >
-            {{ label }}{{ if validate | contains('required') }} *{{ /if }}
+            {{ label ?? option }}
         </label>
         {{ unless inline }}
             <br>
@@ -30,4 +23,4 @@
 
     {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
 
-</div>
+{{ /partial }}

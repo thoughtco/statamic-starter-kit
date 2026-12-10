@@ -2,12 +2,15 @@
 
     FORM EXAMPLE
         + REFERENCES TURNSTILE SO REMOVE IF NOT NEEDED OR USING SOMETHING ELSE
+        + HANDLES FORMS PRO MULTI-PAGE FORMS (each page is a tab in the form's blueprint),
+          single page forms use the same markup
 
 #}}
 				{{ form:create in="{choose_form|raw}" js="alpine:form" attr:x-ref="form" \x-data='{"cf-turnstile-response": ""}'}}
 
 					<div
                         x-data="formHandler({
+                            pages: {{ form_pages | pluck('id') | to_json | entities }},
                             onSuccess: (handler) => {
                                 handler.$refs.form.classList.add('success');
                                 handler.form.success = true;
@@ -44,29 +47,48 @@
 								<input class="form-input w-full" type="text" name="{{ honeypot }}" x-model="form.{{ honeypot }}" tabindex="-1" autocomplete="off"/>
 							</div>
 
-							{{ sections }}
-								<fieldset class="md:flex md:justify-between">
-									{{ fields }}
-										{{ if (choose_form | raw)  == "newsletter" }}
-											{{ if first }}
-												{{ $divClass = "input relative before:content-[''] before:block before:absolute before:bottom-1 before:left-0 before:w-full before:h-[1px] before:bg-grey md:w-1/2" }}
-											{{ else }}
-												{{ $divClass = "input mt-[15px] relative before:content-[''] before:block before:absolute before:bottom-1 before:left-0 before:w-full before:h-[1px] before:bg-grey md:mt-0 md:w-1/2 md:ml-[45px]" }}
-											{{ /if }}
+							{{ form_pages }}
+							<template x-if="currentPage === '{{ id }}'">
+								<div class="form-page" data-page="{{ id }}">
+
+									{{ sections }}
+										<fieldset class="md:flex md:justify-between">
+											{{ fields }}
+												{{ if (choose_form | raw)  == "newsletter" }}
+													{{ if first }}
+														{{ $divClass = "input relative before:content-[''] before:block before:absolute before:bottom-1 before:left-0 before:w-full before:h-[1px] before:bg-grey md:w-1/2" }}
+													{{ else }}
+														{{ $divClass = "input mt-[15px] relative before:content-[''] before:block before:absolute before:bottom-1 before:left-0 before:w-full before:h-[1px] before:bg-grey md:mt-0 md:w-1/2 md:ml-[45px]" }}
+													{{ /if }}
+												{{ /if }}
+												{{ partial src="_partials/forms/fields/{type}" driver="precognition" :divClass="$divClass" inputClass="text-[1.5625rem] text-midblue placeholder:text-[rgba(0,69,77,0.3)] font-recoleta placeholder:font-recoleta lg:text-[2.5625rem] w-full" }}
+											{{ /fields }}
+										</fieldset>
+									{{ /sections }}
+
+									<span class="error-message" x-show="form.errors._unspecified" x-text="form.errors._unspecified"></span>
+
+									<div class="flex items-center justify-between mt-[22px] lg:mt-[39px]">
+
+										{{ if previous_page_label }}
+										<button type="button" @click="goToPreviousPage()" class="text-midblue font-recoleta text-xl underline">{{ previous_page_label }}</button>
 										{{ /if }}
-										{{ partial src="_partials/forms/fields/{type}" :divClass="$divClass" inputClass="text-[1.5625rem] text-midblue placeholder:text-[rgba(0,69,77,0.3)] font-recoleta placeholder:font-recoleta lg:text-[2.5625rem] w-full" }}
-									{{ /fields }}
-								</fieldset>
-							{{ /sections }}
 
-							{{ captcha }}
-							{{ if error:captcha }}
-							  <span class="error-message">{{ error:captcha }}</span>
-							{{ /if }}
+										<button type="submit" @click.prevent="submit" :disabled="form.processing || submitted" :class="{ 'opacity-25 cursor-default': form.processing || submitted }" class="relative z-1 button box-content block relative ml-auto text-midblue leading-[37px] font-recoleta text-xl w-full max-w-fit pr-[25px] pl-[25px] before:content-[''] before:block before:w-full before:h-[38px] before:rounded-[30px] before:bg-blue before:absolute before:left-1/2 before:top-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:-z-1 lg:before:transition-all lg:hover:before:h-[48px] lg:transition-all lg:duration-1000 lg:delay-100 lg:hover:pr-[35px] lg:hover:pl-[35px] lg:before:overflow-hidden lg:before:duration-1000 lg:before:delay-100 lg:mr-0 lg:ml-0">{{ button_label ?? 'Submit' }}</button>
 
-							<span class="error-message" x-show="form.errors._unspecified != ''" x-text="form.errors._unspecified"></span>
+									</div>
 
-							<button type="submit" @click.prevent="submit" :disabled="form.processing" :class="{ 'opacity-25 cursor-default': form.processing }" class="relative z-1 button box-content block relative ml-auto mt-[22px] lg:mt-[39px] text-midblue leading-[37px] font-recoleta text-xl w-full max-w-fit pr-[25px] pl-[25px] before:content-[''] before:block before:w-full before:h-[38px] before:rounded-[30px] before:bg-blue before:absolute before:left-1/2 before:top-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:-z-1 lg:before:transition-all lg:hover:before:h-[48px] lg:transition-all lg:duration-1000 lg:delay-100 lg:hover:pr-[35px] lg:hover:pl-[35px] lg:before:overflow-hidden lg:before:duration-1000 lg:before:delay-100 lg:mr-0 lg:ml-0">Submit</button>
+								</div>
+							</template>
+							{{ /form_pages }}
+
+							{{# outside the pages so Turnstile isn't re-inserted by x-if, shown on the last page #}}
+							<div x-show="isFinalPage">
+								{{ captcha }}
+								{{ if error:captcha }}
+								  <span class="error-message">{{ error:captcha }}</span>
+								{{ /if }}
+							</div>
 
 						</div>
 

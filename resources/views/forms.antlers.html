@@ -1,24 +1,68 @@
-{{ form:create in="contact" id="test-form" }}
+{{#
+    FORMS PRO EXAMPLE
+        + multi-page forms: each page is a tab in the form's blueprint. Pages before the last are
+          submitted in the background (formsPro.submit) and Forms Pro picks the next page from the
+          page logic set in the CP. The last page submits normally.
+        + conditional fields: handled by the field partials (show_field / x-if)
+        + single page forms work with the same markup
+#}}
+{{ form:create in="contact" js="forms_pro_alpine" id="test-form" }}
 
-    <fieldset>
-
-    <legend>Send us a message</legend>
+    {{ if success }}
 
     <div class="message">
         <h2>Thank you for your query.</h2>
         <p>A member of our team will be in touch as soon as possible.</p>
     </div>
 
-    {{ fields }}
+    {{ elseif form_restricted }}
 
-        {{ partial src="_partials/forms/fields/{type}" show_label="true" }}
+    <p class="message">{{ form_restriction_message }}</p>
 
-    {{ /fields }}
+    {{ else }}
 
-    </fieldset>
+    <div class="hidden">
+        <label>{{ honeypot }}</label>
+        <input type="text" name="{{ honeypot }}" tabindex="-1" autocomplete="off"/>
+    </div>
 
-    {{ captcha }}
+    {{ form_pages }}
+    <template x-if="{{ show_page }}">
+        <div class="form-page" data-page="{{ id }}">
 
-    <button type="submit" class="link">Send Message</button>
+            {{ if (form_pages | count) > 1 }}
+            <p class="form-progress"><span x-text="formsPro.pageIndex + 1"></span> / {{ form_pages | count }}</p>
+            {{ /if }}
+
+            {{ sections }}
+            <fieldset>
+
+                {{ if display }}<legend>{{ display }}</legend>{{ /if }}
+                {{ if instructions }}<p>{{ instructions }}</p>{{ /if }}
+
+                {{ fields }}
+                    {{ partial src="_partials/forms/fields/{type}" show_label="true" }}
+                {{ /fields }}
+
+            </fieldset>
+            {{ /sections }}
+
+            <div class="form-actions">
+                {{ if previous_page_label }}
+                <button type="button" class="link" @click="formsPro.goToPreviousPage()">{{ previous_page_label }}</button>
+                {{ /if }}
+                <button type="submit" class="link" @click="formsPro.submit($event)" :disabled="formsPro.submitting">{{ button_label }}</button>
+            </div>
+
+        </div>
+    </template>
+    {{ /form_pages }}
+
+    {{# outside the pages so the captcha isn't re-inserted by x-if, shown on the last page #}}
+    <div x-show="formsPro.isFinalPage">
+        {{ captcha }}
+    </div>
+
+    {{ /if }}
 
 {{ /form:create }}

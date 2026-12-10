@@ -1,0 +1,14 @@
+{{#
+    Ranking form fieldtype. Uses Statamic's own drag-to-reorder markup (hidden inputs in a list).
+    Not wired up for driver="livewire" / "precognition".
+#}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); ?}}
+{{ partial src="_partials/forms/fields/_wrapper" tag="fieldset" wrapper_class="input ranking" }}
+
+    {{ partial src="_partials/forms/fields/_label_above_instructions" legend="true" }}
+
+    {{ field }}
+
+    {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
+
+{{ /partial }}

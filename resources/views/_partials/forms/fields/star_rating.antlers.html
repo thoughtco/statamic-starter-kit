@@ -1,0 +1,14 @@
+{{#
+    Star Rating form fieldtype. Uses Statamic's own markup (a styled range input with its CSS/JS),
+    which already carries the JS driver attributes. Not wired up for driver="livewire" / "precognition".
+#}}
+{{? $id = $id ?? 'fld-'.str_replace('.', '-', $handle); ?}}
+{{ partial src="_partials/forms/fields/_wrapper" wrapper_class="input star-rating-field" }}
+
+    {{ partial src="_partials/forms/fields/_label_above_instructions" }}
+
+    {{ field }}
+
+    {{ partial src="_partials/forms/fields/_errors_below_instructions" }}
+
+{{ /partial }}
