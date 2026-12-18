@@ -42,6 +42,8 @@ export_paths:
   - routes/web.php
   - scripts/panel-screenshots.js
   - users
+export_as:
+  .gitignore: site.gitignore
 dependencies:
   aerni/social-links: ^4.1.1
   anousss007/vigilance: ^0.9.8

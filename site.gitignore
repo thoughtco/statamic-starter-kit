@@ -1,0 +1,91 @@
+# ==================================================================
+# Dependencies
+# ==================================================================
+/vendor
+/node_modules
+/auth.json
+
+# ==================================================================
+# Environment
+# ==================================================================
+.env
+.env.backup
+.env.example
+.env.production
+
+# ==================================================================
+# Build & frontend
+# ==================================================================
+/public/build
+/public/hot
+/public/fonts-manifest.dev.json
+.sass-cache
+
+# ==================================================================
+# Laravel runtime
+# ==================================================================
+/public/storage
+/storage/*.key
+/storage/pail
+*.log
+
+# =================================================================
+# Statamic cache
+# ==================================================================
+# Core CP assets (addon assets in /public/vendor/* stay tracked)
+/public/vendor/statamic
+# Static caching
+/public/static
+# Glide image cache (config/statamic/assets.php -> cache_path)
+/public/img
+
+# ==================================================================
+# Staging-owned data
+# Staging owns the data; git keeps the structure.
+# Still tracked: content/{collections,taxonomies,navigation,globals}/*.yaml,
+# content/assets/*.yaml, blueprints, fieldsets, resources/users roles/groups.
+# ==================================================================
+# Content (entries, terms, global values, page/nav trees)
+/content/collections/*/
+/content/taxonomies/*/
+/content/globals/*/
+/content/trees
+# Revisions, search indexes and other Statamic-generated data
+/storage/statamic
+
+# Users
+/users
+
+# Uploaded assets (incl. .meta). Panel screenshots (set previews) are part of the build, so stay tracked.
+/public/assets/files/*
+!/public/assets/files/panel-screenshots
+# Product images imported from Shopify
+/public/assets/shopify
+
+# Form submissions
+/storage/forms
+
+# ==================================================================
+# Testing & tooling
+# ==================================================================
+.phpunit.result.cache
+/.phpunit.cache
+_ide_helper.php
+.phpactor.json
+/resources/addons
+/data.ms
+docker-compose.override.yml
+Homestead.json
+Homestead.yaml
+
+# ==================================================================
+# Editors & OS
+# ==================================================================
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.vscode
+/.zed
+.DS_Store
+Thumbs.db
