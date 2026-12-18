@@ -50,6 +50,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `app/Listeners/GlobalListener.php`: geocoding lookups that fail (bad address, API key issue, etc.) no longer throw uncaught exceptions — they're now logged and surfaced to the editor as a Statamic CP toast notification instead.
 - `app/Console/Commands/TestNotification.php`: added a `class_exists()` guard so passing a non-existent `--class` fails with a clear error instead of a fatal error.
+- `npm run build` failing on new sites with `Cannot find package 'vite-plus'`. Statamic's skeleton now ships a `vite.config.ts` that imports from `vite-plus`, but the kit's `package.json` replaces the skeleton's and doesn't include it. The kit now exports its own `vite.config.ts` using plain `vite`, so the build no longer depends on the skeleton's config.
 
 ### Removed
 
