@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Vigilance maintenance commands (`vigilance:prune`, `vigilance:snapshot`, `vigilance:schedule-sync`) scheduled in `bootstrap/app.php`.
 - GitHub Actions CI workflow that runs `composer validate` and Laravel Pint (style check) on every push/PR.
 - `description` and `license` fields to `composer.json` so `composer validate` passes cleanly.
+- SEO Pro broken link detection on by default: `SEO_PRO_TRACK_BROKEN_LINKS=true` in `.env.thoughtco`. Checks run through the scheduler (SEO Pro registers them itself); run `php please seo-pro:scan-broken-links` to index links in existing content.
 
 ### Changed
 
