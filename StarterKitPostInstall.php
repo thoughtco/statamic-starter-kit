@@ -44,6 +44,20 @@ class StarterKitPostInstall
         app('files')->delete(base_path('.env.thoughtco'));
         $console->info('<info>[✓]</info> .env.thoughtco deleted');
 
+        // kept as site.gitignore in the kit so the rules don't apply to the kit
+        // itself, replaces the default one from the blank Statamic install
+        app('files')->move(base_path('site.gitignore'), base_path('.gitignore'));
+        $console->info('<info>[✓]</info> .gitignore replaced');
+
+        // kept as site.CLAUDE.md in the kit so it isn't read as instructions
+        // for the kit itself
+        if (app('files')->exists(base_path('CLAUDE.md'))) {
+            $console->warn('[!] CLAUDE.md already exists, merge in site.CLAUDE.md by hand');
+        } else {
+            app('files')->move(base_path('site.CLAUDE.md'), base_path('CLAUDE.md'));
+            $console->info('<info>[✓]</info> CLAUDE.md added');
+        }
+
         app('files')->delete(base_path('composer.json.bak'));
         $console->info('<info>[✓]</info> composer.json.bak deleted');
 
