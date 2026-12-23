@@ -68,6 +68,10 @@ jobs:
         # (environment: local)
         run: php please starter-kit:install thoughtco/statamic-starter-kit --local --clear-site --no-interaction
 
+      - name: Check CLAUDE.md was installed
+        working-directory: site
+        run: test -f CLAUDE.md && test ! -f site.CLAUDE.md
+
       - name: Build front end
         working-directory: site
         run: npm run build

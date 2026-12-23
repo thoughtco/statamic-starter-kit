@@ -1,6 +1,7 @@
 export_paths:
   - .env.thoughtco
   - .editorconfig
+  - site.CLAUDE.md
   - package.json
   - vite.config.ts
   - README.md

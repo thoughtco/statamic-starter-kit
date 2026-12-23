@@ -24,6 +24,8 @@ You'll also be asked which environment the site is (`local`, `staging` or `produ
 
 When a site moves environment later (eg. staging to live), update these values in the server's .env by hand.
 
+A `CLAUDE.md` with our conventions is installed too, so Claude Code knows how our sites are put together. Add anything particular to the site at the bottom of it.
+
 By default the following packages are added:
 
 **Cookie Panel:**
